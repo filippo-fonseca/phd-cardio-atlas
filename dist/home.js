@@ -53,11 +53,13 @@ function home(){
     pop.hidden=true
     $('#land').style.transform=`translate(${x}px,${y}px) scale(${z})`
     $('#land').style.setProperty('--state-size',Math.min(14,12/z)+'px')
-    const size=vp.clientWidth<600?34:44
+    const compact=vp.clientWidth<600
+    const size=compact?32:42
+    vp.classList.toggle('compact',compact)
     groups=shown.map(s=>({items:[s],cx:geo.points[s.id][0]*z,cy:geo.points[s.id][1]*z}))
     // Merge the nearest pair until every button has its own hit area.
     while(groups.length>1){
-      let best=size+7,pair
+      let best=size+6,pair
       groups.forEach((a,i)=>groups.slice(i+1).forEach((b,j)=>{
         const gap=Math.hypot(a.cx-b.cx,a.cy-b.cy)
         if(gap<best){best=gap;pair=[i,i+j+1]}
@@ -66,9 +68,38 @@ function home(){
       const [i,j]=pair,a=groups[i],b=groups.splice(j,1)[0],t=b.items.length/(a.items.length+b.items.length)
       a.cx+=(b.cx-a.cx)*t;a.cy+=(b.cy-a.cy)*t;a.items.push(...b.items)
     }
-    pins.innerHTML=groups.map(({items,cx,cy},i)=>{
+    // Keep each cluster geographically anchored. Displace the badges only when
+    // their footprints collide, and draw a fine leader back to the true point.
+    const placed=[]
+    const step=compact?6:8
+    for(const g of groups){
+      const n=g.items.length
+      const w=n===1?size:(compact?28:36)+(Math.min(3,n)-1)*(compact?18:24)
+      const half=w/2+6, h=size+8
+      const bx=x+g.cx, by=y+g.cy
+      const center=bx>=0&&bx<=vp.clientWidth?Math.max(half+4,Math.min(bx,vp.clientWidth-half-4)):bx
+      let dx=0,dy=0
+      outer:for(let r=0;r<=16;r++){
+        for(let t=0;t<Math.max(1,r*8);t++){
+          const angle=t*Math.PI/(4*r||1)
+          const u=center+step*r*Math.cos(angle),v=by+step*r*Math.sin(angle)
+          if(center>=0&&center<=vp.clientWidth&&(u<half||u>vp.clientWidth-half))continue
+          if(by>=0&&by<=vp.clientHeight&&(v<12||v>vp.clientHeight-12))continue
+          if(placed.some(p=>Math.abs(p.x-u)<p.half+half&&Math.abs(p.y-v)<h))continue
+          dx=u-bx;dy=v-by;break outer
+        }
+      }
+      g.dx=dx;g.dy=dy
+      placed.push({x:bx+dx,y:by+dy,half})
+    }
+    pins.innerHTML=groups.map(({items,cx,cy,dx,dy},i)=>{
       const many=items.length>1, title=items.map(s=>s.school).join(', ')
-      return `<button class="pin" style="left:${x+cx}px;top:${y+cy}px" data-a="${many?'near:'+i:'uni:'+items[0].id}" data-schools="${items.map(s=>s.id).join(' ')}" aria-label="${esc(title)}">${logos(items[0])}${many?'<b>'+items.length+'</b>':''}<span class="tip" style="margin-left:${2*(Math.max(102,Math.min(x+cx,vp.clientWidth-102))-x-cx)}px">${esc(title)}</span></button>`
+      const length=Math.hypot(dx,dy)
+      const line=length>size/2?`<i class="leader" style="width:${length}px;transform:rotate(${Math.atan2(-dy,-dx)}rad)"></i>`:''
+      return `<button class="pin${many?' stack':''}" style="left:${x+cx+dx}px;top:${y+cy+dy}px" data-a="${many?'near:'+i:'uni:'+items[0].id}" data-schools="${items.map(s=>s.id).join(' ')}" aria-label="${esc(title)}">
+        ${line}${items.slice(0,3).map(logos).join('')}${many?'<b>'+items.length+'</b>':''}
+        <span class="tip">${many?items.length+' universities':esc(title)}</span>
+      </button>`
     }).join('')
   }
   function zoomBy(dir,u=vp.clientWidth/2,v=vp.clientHeight/2){
@@ -81,7 +112,7 @@ function home(){
     y=Math.min(vp.clientHeight-60,Math.max(60-620*z,y+b))
     pop.hidden=true
     $('#land').style.transform=`translate(${x}px,${y}px) scale(${z})`
-    pins.querySelectorAll('.pin').forEach((el,i)=>{el.style.left=x+groups[i].cx+'px';el.style.top=y+groups[i].cy+'px'})
+    pins.querySelectorAll('.pin').forEach((el,i)=>{el.style.left=x+groups[i].cx+groups[i].dx+'px';el.style.top=y+groups[i].cy+groups[i].dy+'px'})
   }
   vp.onpointerdown=e=>{
     if(e.button||e.target.closest('button'))return
@@ -106,8 +137,8 @@ function home(){
       const g=groups[arg]
       pop.innerHTML=`<div class="dtop"><b>${g.items.length} nearby universities</b>${bt('dismiss',icon('close'),'Close universities')}</div>`+g.items.map(schoolRow).join('')
       pop.hidden=false
-      pop.style.left=Math.max(8,Math.min(vp.clientWidth-pop.offsetWidth-8,x+g.cx-pop.offsetWidth/2))+'px'
-      pop.style.top=Math.max(8,Math.min(vp.parentElement.clientHeight-pop.offsetHeight-8,y+g.cy+vp.offsetTop+28))+'px'
+      pop.style.left=Math.max(8,Math.min(vp.clientWidth-pop.offsetWidth-8,x+g.cx+g.dx-pop.offsetWidth/2))+'px'
+      pop.style.top=Math.max(8,Math.min(vp.parentElement.clientHeight-pop.offsetHeight-8,y+g.cy+g.dy+vp.offsetTop+28))+'px'
       pop.querySelector('button').focus({preventScroll:true})
     }
   }

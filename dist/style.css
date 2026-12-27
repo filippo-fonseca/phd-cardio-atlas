@@ -220,9 +220,18 @@ input,textarea,select{font-size:1rem}
 #land{width:975px;height:620px;transform-origin:0 0}
 #land path{fill:#fafcfd;stroke:#becfde;vector-effect:non-scaling-stroke;stroke-width:1.25px;stroke-linejoin:round}
 #land text{fill:#93a7b9;text-anchor:middle;dominant-baseline:central;font-size:var(--state-size,11px);letter-spacing:.08em;font-weight:600}
-.pin{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:white;box-shadow:0 3px 9px #1b386335,0 0 0 1px #96b1cf;border:2px solid white;pointer-events:auto}
-.pin .logos{width:27px;height:25px}
-.pin b{position:absolute;top:-8px;right:-8px;min-width:20px;padding:1px 4px;border-radius:14px;background:var(--blue);color:white;font-size:.72rem;border:1.5px solid white}
+.pin{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;gap:0;--diameter:42px;--overlap:-12px;border-radius:32px}
+.pin.stack{--diameter:36px}
+.pin .logos{width:var(--diameter);height:var(--diameter);border:1px solid #b9ccde;padding:6px;background:white;border-radius:50%;box-shadow:0 2px 6px #18344f28;transition:transform .15s}
+.pin.stack .logos+.logos{margin-left:var(--overlap)}
+.pin.stack .logos:nth-last-of-type(3){transform:translateX(-1px)}
+.pin b{position:absolute;top:-8px;right:-7px;min-width:21px;padding:1px 4px;border-radius:14px;background:var(--blue);color:white;font-size:.72rem;border:1.5px solid white;box-shadow:0 1px 3px #23435e33}
+.compact .pin{--diameter:32px;--overlap:-10px}
+.compact .pin.stack{--diameter:28px}
+.compact .pin .logos{padding:4px}
+.pin .leader{position:absolute;left:50%;top:50%;height:1.5px;background:#708cac;transform-origin:0 50%;z-index:-1;pointer-events:none}
+.pin .leader:after{content:'';position:absolute;right:-2px;top:-1.5px;width:5px;height:5px;background:#536f92;border-radius:50%}
+.pin:is(:hover,:focus-visible,.highlight) .logos{border-color:var(--blue)}
 .pin .tip{position:absolute;bottom:calc(100% + 9px);padding:6px 10px;border-radius:7px;color:white;background:#13223c;font-size:.8rem;width:max-content;max-width:185px;display:none;pointer-events:none}
 .pin:is(:hover,:focus-visible,.highlight){z-index:2;border-color:var(--blue);box-shadow:0 0 0 6px #2a5de121,0 4px 16px #24354c33}
 .pin:is(:hover,:focus-visible,.highlight) .tip{display:block}
@@ -305,7 +314,6 @@ input,textarea,select{font-size:1rem}
  .inside .crumb button.parent{display:none}.inside .crumb svg{display:none}.inside .crumb b{max-width:42vw}
 }
 @media(max-width:600px){
- .pin{width:34px;height:34px}.pin .logos{width:21px;height:20px}
  .pin b{font-size:.68rem;min-width:16px;top:-7px;right:-6px}
  .bio .portrait{width:57px;height:57px}
  .bio h2{font-size:1.25rem}
