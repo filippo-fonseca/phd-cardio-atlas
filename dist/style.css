@@ -330,3 +330,52 @@ input,textarea,select{font-size:1rem}
  #summary{font-size:.68rem}
  .vertical .leaves,.vertical .groups{margin-left:8px;padding-left:12px}
 }
+
+/* School priorities and cardiovascular evidence are independent dimensions. */
+.tier1{--ring:#df990e}
+.tier2{--ring:#5679ec}
+.tier3{--ring:#8593a6}
+.direct{--cv:#087765;--surface:#e6f7f2}
+.prior{--cv:#98600a;--surface:#fff4db}
+.potential{--cv:#7051be;--surface:#f1edff}
+.logos.ring{border:2px solid var(--ring);border-radius:50%;padding:5px;background:white;aspect-ratio:1;width:34px;height:34px}
+.campus .logos.ring{width:38px;height:38px}
+.rootbody .logos.ring{width:52px;height:52px;padding:7px}
+.pin .logos.ring{width:var(--diameter);height:var(--diameter);border-width:2.5px;padding:5px;box-shadow:0 0 0 1.5px white,0 2px 8px #18344f38}
+.compact .pin .logos.ring{padding:3px;border-width:2px}
+.pin.stack .logos:nth-last-of-type(3){transform:none}
+.pin:is(:hover,:focus-visible,.highlight) .logos.ring{border-color:var(--ring)}
+.pin:is(:hover,:focus-visible,.highlight){box-shadow:0 0 0 5px #2355d73d}
+.filterBlock{margin-top:13px}
+.filterBlock>div:first-child{display:flex;align-items:center;justify-content:space-between;font-size:.81rem;font-weight:600;margin-bottom:6px}
+.filterBlock .text{font-size:.78rem}
+.segment{display:flex;background:#f1f4f9;border-radius:9px;padding:3px;gap:2px}
+.segment button{flex:auto;gap:5px;font-size:.78rem;min-height:30px;color:#51617a;border-radius:6px}
+.segment button:hover{background:#e6ebf4}
+.segment button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #13223c26;color:var(--cv,var(--blue));font-weight:650}
+.segment i,.tierKey i{display:inline-block;width:10px;height:10px;border:2px solid var(--ring);border-radius:50%;flex:none}
+.segment button[data-a^="cv:"] i{background:var(--cv);width:7px;height:7px;border:none}
+#cvHint:not(:empty){font-size:.77rem;line-height:1.4;margin-top:7px}
+#summary{margin-bottom:14px}
+.tierKey{margin:10px 0 20px}
+.tierKey small{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.tierRow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:.9rem}
+.tierRow select{margin-left:auto;flex:none}
+.tierRow strong{font-weight:600}
+.cvTag{display:inline-flex;align-items:center;color:var(--cv);font-size:.75rem;font-weight:600;gap:5px}
+.cvTag:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.evidence{border-radius:10px;background:var(--surface);padding:13px 16px;margin:15px 0}
+.evidence p{font-size:.92rem;line-height:1.45;margin:6px 0;color:#273a52}
+.evidence .cvTag{font-size:.87rem}
+.evidence a{font-size:.82rem;color:var(--cv);font-weight:600}
+@media(max-height:650px) and (min-width:831px){
+ .directory{overflow-y:auto}
+ #campusList{overflow:visible}
+}
+@media(max-width:830px){
+ .filterBlock{margin:0;grid-column:1/-1;flex-basis:100%}
+ .filterBlock>div:first-child{margin-bottom:3px}
+ #summary{margin-bottom:0}
+ .directoryHead{gap:7px}
+ .geography{height:clamp(312px,42dvh,480px)}
+}

@@ -6,13 +6,24 @@ const regions = {
   West:'MT ID WY CO NM AZ UT NV CA OR WA'
 }
 let homeQuery='', region='', mapObserver
+function selector(key,items,value,label){
+  return `<div class="segment" aria-label="${label}" role="group">${items.map(([id,name])=>
+   `<button type="button" data-a="${key}:${id}" aria-pressed="${value===id}" class="${key==='grade'?'tier'+id:id}">${id?'<i></i>':''}${name}</button>`
+  ).join('')}</div>`
+}
 function home(){
+  mapObserver?.disconnect()
   $('#app').innerHTML=`<section class="directory">
     <div class="directoryHead"><h1>Universities</h1>
     <div id="summary" aria-live="polite"></div>
     <label class="finder">${icon('search',18)}<input type="search" aria-label="Filter universities, labs or faculty" id="lookup" placeholder="University, city, lab or PI" value="${esc(homeQuery)}"></label>
+    <section class="filterBlock"><div>University tier ${bt('tiers','Edit tiers','','text')}</div>
+    ${selector('grade',[['','All'],['1','Tier 1'],['2','Tier 2'],['3','Tier 3']],universityFilter,'University tier')}</section>
+    <section class="filterBlock"><div>Cardiovascular work</div>
+    ${selector('cv',[['','All'],['direct','Direct'],['prior','Prior'],['potential','Potential']],cardioFilter,'Cardiovascular work')}
+    <small id="cvHint"></small></section>
     <div class="criteria"><select id="subject" aria-label="Research area">${op({'':'All research areas',...areas},topic)}</select>
-    <select id="priority" aria-label="Priority">${op({'':'All priorities',...tags},tier)}</select></div></div>
+    <select id="priority" aria-label="Priority">${op({'':'Lab priority',...tags},tier)}</select></div></div>
     <div id="campusList"></div></section>
     <section class="geography" aria-label="University map">
     <div class="regions"></div>
@@ -25,15 +36,22 @@ function home(){
   const vp=$('.viewport'), pins=$('#markers'), pop=$('#nearby'), list=$('#campusList')
   let shown=[], groups=[], z=1, x=0, y=0, drag=null
   const schoolRow=s=>`<button class="campus" data-a="uni:${s.id}">${logos(s)}
-    <span class="name"><strong>${esc(s.school)}</strong><small>${esc(s.city)}</small></span>
+    <span class="name"><strong>${esc(s.school)}</strong><small>${esc(s.city)} · T${schoolTier(s)}</small></span>
     <span class="totals">${count(allLabs(s).filter(fitLab).length,'lab')}<small>${count(paths(s).filter(p=>labs(p).some(fitLab)).length,'pathway')}</small></span>${icon('more',15)}</button>`
   function filter(){
-    shown=S.filter(s=>(!region||regions[region].split(' ').includes(s.city.slice(-2))) &&
+    shown=S.filter(s=>fitSchool(s)&&(!region||regions[region].split(' ').includes(s.city.slice(-2))) &&
       allLabs(s).some(fitLab) && (match(homeQuery,s.school,s.name,s.city,s.id,paths(s).map(p=>p.program).join(' ')) ||
       allLabs(s).some(l=>fitLab(l)&&result(l,homeQuery))))
-    const pathsShown=shown.flatMap(paths).filter(p=>labs(p).some(fitLab))
+    shown.sort((a,b)=>Number(schoolTier(a))-Number(schoolTier(b)))
+    const pathsShown=shown.flatMap(paths).filter(filteredPath)
+    if(shown.length&&!shown.includes(school))school=shown[0]
+    $('#cvHint').textContent=cardioHelp[cardioFilter]||''
+    for(const b of $$('.segment button')){
+      const [name,value]=b.dataset.a.split(':')
+      b.setAttribute('aria-pressed',value===(name==='grade'?universityFilter:cardioFilter))
+    }
     $('#summary').innerHTML=`${shown.length} ${shown.length===1?'school':'schools'} · ${count(pathsShown.length,'pathway')} · ${count(shown.flatMap(allLabs).filter(fitLab).length,'lab')}`+
-      (region||homeQuery||tier||topic?bt('clearHome','Reset','','text'):'')
+      (region||homeQuery||hasFilters()?bt('clearHome','Reset','','text'):'')
     $('.regions').innerHTML=['',...Object.keys(regions)].map(r=>bt('region:'+r,r||'All US','',region===r?'on':'')).join('')
     list.innerHTML=shown.map(schoolRow).join('')||'<p class="empty">No matches. Try another city or research area.</p>'
     list.scrollTop=0
@@ -130,7 +148,9 @@ function home(){
     const el=e.target.closest('[data-a]'),[action,arg]=(el?.dataset.a||'').split(':')
     if(!pop.contains(e.target))pop.hidden=true
     if(action==='region'){region=arg;filter()}
-    if(action==='clearHome'){homeQuery=topic=tier=region='';draw()}
+    if(action==='grade'){universityFilter=arg;filter()}
+    if(action==='cv'){cardioFilter=arg;filter()}
+    if(action==='clearHome'){clearLabFilters();universityFilter=homeQuery=region='';draw()}
     if(action==='geo')zoomBy(+arg)
     if(action==='dismiss'){pop.hidden=true;vp.focus()}
     if(action==='near'){
