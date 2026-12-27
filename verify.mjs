@@ -48,3 +48,11 @@ for(const p of people){
  assert.equal(image.toString('ascii',8,12),'WEBP',p.name)
 }
 console.log('Verified '+people.length+' individual portraits and OpenAlex records.')
+new Script(read('home.js'))
+const geo=JSON.parse(read('geo.json'))
+assert.equal(new Set(geo.states.map(row=>row[0])).size,49)
+for(const {id} of schools){
+ const [x,y]=geo.points[id]
+ assert(x>=0&&x<=975&&y>=0&&y<=620,id)
+}
+console.log('Verified all university markers.')

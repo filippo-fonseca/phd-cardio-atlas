@@ -1,12 +1,12 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]))
 const statuses=['To research','Verify route','Wait for review','Ready to contact','Contacted','Follow up','Meeting','Applying','Submitted','Pass']
 const areas={Pumps:'Pumps & valves',Implants:'Bioelectronics',Wearables:'Wearable sensors',Signals:'Signals & control',Imaging:'Imaging & ultrasound',Delivery:'Therapeutic delivery',Chemistry:'Biochemical sensing',Robotics:'Medical robotics',Models:'Tissue & models'}
-const titles={explore:'Explore',routes:'Pathways',saved:'Saved',outreach:'Outreach',guide:'Guide'}
+const titles={home:'Universities',explore:'Tree',routes:'Pathways',saved:'Saved',outreach:'Outreach',guide:'Guide'}
 const tags={A:'First look',B:'Strong alternative',C:'Related expertise'}
 const short={HST:'HST / MEMP',MIT:'Mechanical Engineering',HVD:'Bioengineering',GTE:'Electrical & Computer Engineering',CU:'Biomedical Engineering',CB:'Biomedical Engineering',CE:'Electrical Engineering',CW:'Biomedical Engineering',SD:'NanoEngineering',BK:'EECS'}
 const orgs=['mit','northwestern','gatech','stanford','cornell','columbia','jhu','utexas','bu','rice','washington','rochester','harvard','caltech','ucla','usc','umich','pitt','uci','umn']
-let S,L,P,src,A,school,view,mode='tree',since=0,active=null,scale=1,dx=0,dy=0,collapsed=false,expanded=new Set(),focusPath=null,topic='',tier='',sidebar='',sortAlpha=false,routeQuery='',outQuery='',outState='',g
-let prefs={},settings=window.workspace||{},db='cardio-atlas-2028-v1'
+let geo,faculty,S,L,P,src,A,school,view,mode='tree',since=0,active=null,scale=1,dx=0,dy=0,collapsed=false,expanded=new Set(),focusPath=null,topic='',tier='',sidebar='',sortAlpha=false,routeQuery='',outQuery='',outState='',g
+let showSchools=false,prefs={},settings=window.workspace||{},db='cardio-atlas-2028-v1'
 try{prefs=JSON.parse(localStorage.getItem(db))||{}}catch{}
 const get=k=>prefs[k]||{}, status=l=>get(l.key).status||(l.id==='HST'?'Wait for review':'To research')
 function set(k,it){prefs[k]={...get(k),...it};try{localStorage.setItem(db,JSON.stringify(prefs))}catch{toast('Storage unavailable. Export a backup before leaving.')}}
@@ -31,21 +31,71 @@ const label=(name,value)=>'<div class="pair"><small>'+name+'</small><strong>'+es
 const fitLab=l=>(!tier||tier===l.tier)&&(!topic||topic===l.field)
 function result(l,q){return match(q,l.pi,l.lab,P[l.id].school,l.ask,l.aim,areas[l.field],l.mail,get(l.key).notes)}
 function pathFor(l){return [P[l.id],...(labs(P.MIT).includes(l)?[P.MIT]:[])]}
-function pick(l,p=l.id,tree=false){return `<div class="labcard card ${tree?'node':''}">${bt('lab:'+l.key+':'+p,fld(l)+'<span class="name"><strong>'+esc(l.pi)+'</strong><small>'+esc(tree?areas[l.field]:P[l.id].school+' · '+areas[l.field])+'</small></span>','','fill')}${mark(l.key)}</div>`}
+function portrait(person){
+ return `<img class="portrait" src="portraits/${person.author}.webp" alt="${esc(person.name)}">`
+}
+function faces(l){
+ const people=faculty.groups[l.key]
+ return people?'<span class="faces">'+people.map(portrait).join('')+'</span>':fld(l)
+}
+function metrics(l){
+ const people=faculty.groups[l.key]
+ if(!people)return '<p class="notice">This listing identifies a laboratory only. Confirm the current faculty lead before using individual metrics.</p>'
+ return people.map(person=>`<section class="stats">
+ ${people.length>1?'<strong>'+esc(person.name)+'</strong>':''}
+ <div class="values">${[['h-index',person.h],['Citations',person.citations],['Works',person.works],['i10-index',person.i10]].map(([k,v])=>'<div><b>'+v.toLocaleString('en-US')+'</b><small>'+k+'</small></div>').join('')}</div>
+ <small><a href="https://openalex.org/${person.author}" target="_blank" rel="noopener">OpenAlex ↗</a> · ${esc(faculty.retrieved)} · <a target="_blank" rel="noopener" href="${esc(person.source)}">Photo source ↗</a></small>
+ </section>`).join('')
+}
+function pick(l,p=l.id,tree=false){return `<div class="labcard card ${tree?'node':''}">${bt('lab:'+l.key+':'+p,faces(l)+'<span class="name"><strong>'+esc(l.pi)+'</strong><small class="labname" title="'+esc(l.lab)+'">'+esc(l.lab)+'</small><small class="byline">'+(tree?'':esc(P[l.id].school)+' · ')+esc(areas[l.field])+(faculty.groups[l.key]?.length===1?' · h-index '+faculty.groups[l.key][0].h:'')+'</small></span>','','fill')}${mark(l.key)}</div>`}
 function pitem(p){return `<div class="card row">${bt('route:'+p.id,logos(owner(p))+'<span class="name"><strong>'+esc(p.school)+'</strong><small>'+esc(p.program)+'</small></span><span class="due">'+esc(p.date)+'</span>'+icon('more',16),'','fill')}${mark(p.id)}</div>`}
-function go(v,id){let hash='#'+v+'/'+(id||school.id);if(location.hash===hash)draw();else location.hash=hash}
+function go(v,id){let hash=v==='home'?'#home':'#'+v+'/'+(id||school.id);if(location.hash===hash)draw();else location.hash=hash}
 function draw(){
- const [section,id,fid]=location.hash.slice(1).split('/');view=titles[section]?section:'explore';school=S.find(s=>s.id===id)||school||S[0];focusPath=paths(school).find(q=>q.id===fid);closeAll()
+ mapObserver?.disconnect()
+ $('#app').onclick=null
+ const old=$('.board'), origin=old?.querySelector('.currentPath')?.getBoundingClientRect()
+ const prev=focusPath, previous=school
+ const from=Object.fromEntries([...old?.querySelectorAll('[data-a^="focus:"]')||[]].map(b=>[b.dataset.a.slice(6),b.getBoundingClientRect()]))
+ const [section,id,fid]=location.hash.slice(1).split('/');view=Object.hasOwn(titles,section)?section:'home';school=S.find(s=>s.id===id)||school||S[0];focusPath=paths(school).find(q=>q.id===fid);closeAll()
  $('#nav').innerHTML=Object.entries(titles).map(([v,n])=>bt('go:'+v,icon(v,18)+'<span>'+n+'</span>',n,v===view?'selected':'')).join('')
  $('#app').className=view; $('#app').scrollTop=0
- if(view==='explore')explore();else if(view==='guide')guide();else directoryPage()
+ document.title=(view==='explore'?[focusPath?.program,school.school].filter(Boolean).join(' · '):titles[view])+' · cardiomatskoOS'
+ if(prev!==focusPath)showSchools=false
+ if(view==='home')home()
+ else if(view==='explore'){
+   explore()
+   if(old&&previous===school&&prev!==focusPath){
+     const target=focusPath?$('.currentPath'):$('.board [data-a="focus:'+prev?.id+'"]')
+     branchMotion(target,focusPath?from[focusPath.id]:origin)
+   }
+ }else if(view==='guide')guide();else directoryPage()
+}
+function branchMotion(target,from){
+ if(!target||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const to=target.getBoundingClientRect(), board=$('.board')
+ const ratio=to.width/target.offsetWidth
+ const offset=from?[(from.left-to.left+(from.width-to.width)/2)/ratio,(from.top-to.top+(from.height-to.height)/2)/ratio]:[30,0]
+ const timing={duration:440,easing:'cubic-bezier(.2,.8,.2,1)'}
+ target.animate([{transform:`translate(${offset[0]}px,${offset[1]}px) scale(.86)`},{transform:'none'}],timing)
+ board.querySelectorAll('.groups .node,.morelabs,.context,.root:not(.currentPath)').forEach(el=>{
+   if(el===target)return
+   const leaf=el.closest('.leaves')
+   el.animate([{opacity:0,transform:'translateX(-32px) scale(.94)'},{opacity:1,transform:'none'}],
+    {...timing,delay:leaf?225+Math.min(5,[...leaf.children].indexOf(el))*42:95,fill:'backwards'})
+ })
+ board.querySelectorAll('.wires path').forEach(path=>{
+   const n=path.getTotalLength()
+   path.animate([{strokeDasharray:n,strokeDashoffset:n},{strokeDasharray:n,strokeDashoffset:0}],{...timing,delay:145,fill:'backwards'})
+ })
 }
 function explore(){
  $('#app').innerHTML=`<aside><div class="sidetitle">Universities <span>41</span>${bt('fold',icon('close'),'Close sidebar','mobile')}</div><div class="sidetools"><label class="finder">${icon('search',17)}<input id="sch" placeholder="Find a university" aria-label="Find a university" value="${esc(sidebar)}"></label>${bt('filter',icon('filter'),'Filter and sort','sq '+(tier||topic||sortAlpha?'tinted':''))}</div>
  <div id="schools"></div><div class="sidefoot">${icon('calendar')}<div>Fall 2028<small>Application cycle</small></div></div></aside>
- <section id="workspace"><div class="toolbar">${bt('fold',icon('fold',19),'Toggle universities','sq plain')}<div class="crumb">${bt('all','Universities','Open all universities')} ${icon('more',14)} ${focusPath?bt('uni:'+school.id,esc(school.school),'Return to university','parent')+icon('more',14)+'<b>'+esc(pathName(focusPath))+'</b>':'<b>'+esc(school.school)+'</b>'}</div>
- <div class="modes">${bt('mode:tree',icon('explore',16)+'<span>Tree</span>','Tree view',mode==='tree'?'on':'')}${bt('mode:list',icon('list',16)+'<span>List</span>','List view',mode==='list'?'on':'')}</div></div><div id="view"></div></section>`
- $('#app').classList.toggle('folded',collapsed);schools();let v=$('#schools .active');if(v)v.scrollIntoView({block:'nearest'});$('#sch').oninput=e=>{sidebar=e.target.value;schools()};renderMap()
+ <section id="workspace"><div class="toolbar">${bt('fold',icon('fold',19),'Toggle universities','sq plain')}<div class="crumb">${bt('go:home','Universities','Open university map')} ${icon('more',14)} ${focusPath?bt('uni:'+school.id,esc(school.school),'Return to university','parent')+icon('more',14)+'<b>'+esc(pathName(focusPath))+'</b>':'<b>'+esc(school.school)+'</b>'}</div>
+ <div class="modes">${bt('mode:tree',icon('explore',16)+'<span>Tree</span>','Tree view',mode==='tree'?'on':'')}${bt('mode:list',icon('list',16)+'<span>List</span>','List view',mode==='list'?'on':'')}</div></div>
+ ${focusPath?`<div class="focusHead">${bt('uni:'+school.id,icon('back',16)+esc(school.school),'Back to '+school.school,'btn')}<div><small>Application pathway</small><h1>${esc(focusPath.program)}</h1></div>${bt('program:'+focusPath.id+':0','Application '+icon('more',16),'Open application details','btn primary')}</div>`:''}
+ <div id="view"></div></section>`
+ $('#app').classList.toggle('inside',!!focusPath);$('#app').classList.toggle('folded',focusPath?!showSchools:collapsed);schools();let v=$('#schools .active');if(v)v.scrollIntoView({block:'nearest'});$('#sch').oninput=e=>{sidebar=e.target.value;schools()};renderMap()
 }
 function schools(){
  const list=S.filter(s=>match(sidebar,s.school,s.city,s.name,s.id)&&allLabs(s).some(fitLab))
@@ -57,11 +107,18 @@ function renderMap(){
  let pp=(focusPath?[focusPath]:paths(school)).map(p=>({p,ll:labs(p).filter(fitLab)})).filter(b=>b.ll.length)
  if(!pp.length){box.innerHTML='<div class="empty">No labs match here. '+bt('reset','Clear filters','','text')+'</div>';return}
  const n=focusPath?pp[0].ll.length:allLabs(school).filter(fitLab).length
- let root=`<div class="card root node">${bt(focusPath?'uni:'+school.id:'uniInfo',image(school)+'<div class="rootbody">'+logos(school)+'<strong>'+esc(focusPath?pathName(focusPath):school.name)+'</strong><small>'+(focusPath?icon('school',14)+esc(school.school):icon('pin',14)+esc(school.city))+'</small><div class="rootstats">'+(focusPath?'All university pathways':count(pp.length,'pathway')+'<i></i>'+count(n,'lab'))+'</div></div>',focusPath?'Return to university':'University overview','rootbutton')}${mark(focusPath?focusPath.id:'uni-'+school.id)}</div>`
- let mobile=box.clientWidth<740
- if(mode==='list'){box.innerHTML='<section class="listview"><h1>'+esc(school.name)+'</h1>'+pp.map(({p,ll})=>'<div class="section">'+pitem(p)+ll.map(l=>pick(l,p.id)).join('')+'</div>').join('')+'</section>';return}
+ let root=focusPath?'':`<div class="card root node">${bt('uniInfo',image(school)+'<div class="rootbody">'+logos(school)+'<strong>'+esc(school.name)+'</strong><small>'+(icon('pin',14)+esc(school.city))+'</small><div class="rootstats">'+(count(pp.length,'pathway')+'<i></i>'+count(n,'lab'))+'</div></div>','University overview','rootbutton')}${mark('uni-'+school.id)}</div>`
+ if(focusPath){
+ const siblings=paths(school).filter(p=>p!==focusPath)
+ root=`<div class="lineage"><div class="context">${bt('uni:'+school.id,logos(school)+'<strong>'+esc(school.school)+'</strong><small>'+icon('back',14)+' All pathways</small>','','campusParent card')}
+ ${siblings.map(p=>bt('focus:'+p.id,icon('cap',16)+esc(pathName(p)),'Switch to '+p.program,'sibling card')).join('')}</div>
+ <div class="card root node currentPath"><div class="routecap">${icon('cap',16)} Pathway</div>${mark(focusPath.id)}
+ ${bt('program:'+focusPath.id+':0','<strong>'+esc(pathName(focusPath))+'</strong><small>'+esc(school.school)+' · '+count(n,'lab')+'</small>','','rootbutton')}</div></div>`
+ }
+ let mobile=box.clientWidth<(focusPath?795:740)
+ if(mode==='list'){box.innerHTML='<section class="listview">'+(focusPath?'':'<h1>'+esc(school.name)+'</h1>')+pp.map(({p,ll})=>'<div class="section">'+pitem(p)+ll.map(l=>pick(l,p.id)).join('')+'</div>').join('')+'</section>';return}
  let groups=pp.map(({p,ll},i)=>{
- const limit=pp.length>2?3:4, size=expanded.has(p.id)?ll.length:Math.min(limit,ll.length)
+ const limit=focusPath?(mobile?5:Math.max(2,Math.min(5,Math.floor((box.clientHeight-235)/87)))):pp.length>2?3:4, size=expanded.has(p.id)?ll.length:Math.min(limit,ll.length)
  const linked=ll.slice(0,size).map(l=>pick(l,p.id,true))
  if(ll.length>limit)linked.push(bt('expand:'+p.id,icon(size===ll.length?'minus':'plus',15)+(size===ll.length?'Show fewer labs':count(ll.length-size,'more lab')),'','morelabs'))
  let txt=p.id==='MIT'?'SM first, then PhD':p.id==='HST'?'Medical Engineering and Medical Physics':p.id==='GT'?'Joint PhD with Emory':p.style
@@ -76,7 +133,7 @@ function renderMap(){
  box.innerHTML=`<div class="map ${mobile?'vertical':''}" id="map"><div class="board"><svg class="wires" aria-hidden="true"></svg>${root}<div class="groups">${groups}</div></div></div>
  <div class="controls">${bt('zoom:-1',icon('minus'),'Zoom out')}${bt('fit','100%','Fit tree','zoomval')}${bt('zoom:1',icon('plus'),'Zoom in')}<i></i>${bt('fit',icon('fit',17),'Fit to view')}</div><div class="legend">${icon('info',15)} Select a node to explore</div>`
  const map=$('#map'),board=$('.board')
- if(!mobile)board.style.setProperty('--gap',Math.max(52,Math.min(190,(box.clientWidth-756)/2))+'px')
+ if(!mobile)board.style.setProperty('--gap',Math.max(52,Math.min(190,(box.clientWidth-(focusPath?885:756))/2))+'px')
  function wires(){
  const svg=$('.wires');svg.innerHTML='';const bounds=board.getBoundingClientRect()
  function wire(from,to,color){
@@ -140,18 +197,18 @@ function lab(key,id,tab=0){
  let reach=l.id==='HST'?'<p class="notice">HST asks applicants to wait until after review for admissions outreach. Continue any ongoing research communication separately.</p>':l.mail?'<a class="ref" href="mailto:'+esc(l.mail)+'">'+esc(l.mail)+'</a>':'<p>Use the group’s official research page for current contact details.</p>'
  let draft='Dear '+(l.pi==='Porterfield group'?'Porterfield team':'Professor '+l.pi.split(' and ')[0].split(' ').pop())+',\n\n'+(settings.intro||'I am preparing to apply for doctoral study in fall 2028. I am interested in cardiovascular devices and clinical translation.')+'\n\nI have been reading about your work in '+areas[l.field].toLowerCase()+'. '+(l.ask.includes('?')?l.ask.split('?')[0]:'Are there plans for a follow-up to this project in 2028')+'?\n\nDo you expect to advise new doctoral students in fall 2028, and is '+p.program+' the right pathway for this work?\n\nBest,\n'+(settings.fullName||'[Name]')
  let body=[
- '<h3>Research & fit</h3><p>'+esc(l.aim)+'</p><div class="box"><b>Question to explore</b><p>'+esc(l.ask)+'</p></div><h3>Application pathways</h3>'+pathsList.map(pitem).join('')+'<h3>Contact</h3>'+reach+'<h3>Research sources</h3>'+links(l.sources),
+ metrics(l)+'<h3>Research & fit</h3><p>'+esc(l.aim)+'</p><div class="box"><b>Question to explore</b><p>'+esc(l.ask)+'</p></div><h3>Application pathways</h3>'+pathsList.map(pitem).join('')+'<h3>Contact</h3>'+reach+'<h3>Research sources</h3>'+links(l.sources),
  (pathsList.length>1?'<div class="switch">'+pathsList.map(q=>bt('lab:'+key+':'+q.id+':1',pathName(q),'',p===q?'sel':'')).join('')+'</div>':'')+'<h3>'+esc(p.program)+'</h3>'+apply(p),
  reach+'<label class="field">Outreach status<select data-key="'+key+'" data-prop="status">'+op(Object.fromEntries(statuses.map(z=>[z,z])),status(l))+'</select></label><label class="field">Follow-up date<input type="date" value="'+esc(t.follow)+'" data-key="'+key+'" data-prop="follow"></label>'+notes(key,'Lab notes')+(l.id==='HST'?'':'<h3>Email draft</h3><p class="muted">Personalize this with a recent paper and verify the recipient. No email is sent from this app.</p><textarea class="draft" rows="10" data-key="'+key+'" data-prop="draft">'+esc(t.draft??draft)+'</textarea>'+bt('copy',icon('copy',16)+'Copy draft','','btn'))][tab]
- panel('Research group',`<div class="titleline">${logos(s)}${esc(l.pi==='Pierre Dupont'?'Boston Children’s / Harvard':s.school)}${mark(key)}</div><h2>${esc(l.pi)}</h2><p class="sub">${esc(l.lab)}</p><div class="badges"><span>${tags[l.tier]}</span><span>${esc(l.flag)}</span></div>${tabs(['Research','Application','Outreach'],tab,'lab:'+key+':'+p.id+':')}${body}`,'program:'+p.id+':1')
+ panel('Research group',`<div class="titleline">${logos(s)}${esc(l.pi==='Pierre Dupont'?'Boston Children’s / Harvard':s.school)}${mark(key)}</div><div class="bio">${faces(l)}<div><h2>${esc(l.pi)}</h2><p class="sub">${esc(l.lab)}</p></div></div><div class="badges"><span>${tags[l.tier]}</span><span>${esc(l.flag)}</span></div>${tabs(['Research','Application','Outreach'],tab,'lab:'+key+':'+p.id+':')}${body}`,'program:'+p.id+':1')
 }
-function search(all=false){
+function search(){
  const m=$('#search')
- m.innerHTML='<div class="searchtop">'+icon('search',21)+'<input id="q" placeholder="'+(all?'Find a university':'Find a university, program, lab or PI')+'" aria-label="Search directory">'+bt('close',icon('close'),'Close','sq plain')+'</div><div id="results"></div>'
+ m.innerHTML='<div class="searchtop">'+icon('search',21)+'<input id="q" placeholder="'+'Find a university, program, lab or PI'+'" aria-label="Search directory">'+bt('close',icon('close'),'Close','sq plain')+'</div><div id="results"></div>'
  m.showModal();let q=$('#q');q.focus()
  function results(){
  let f=q.value,unis=S.filter(s=>match(f,s.name,s.school,s.city,s.id)),rs=A.filter(p=>match(f,p.program,p.school,p.id)),ls=L.filter(l=>result(l,f))
- $('#results').innerHTML=(unis.length?'<h3>Universities · '+unis.length+'</h3>'+unis.map(s=>bt('uni:'+s.id,logos(s)+esc(s.school)+'<small>'+count(allLabs(s).length,'lab')+'</small>','','res')).join(''):'')+(all?'':(ls.length?'<h3>Labs · '+ls.length+'</h3>'+ls.map(l=>pick(l)).join(''):'')+(rs.length?'<h3>Pathways · '+rs.length+'</h3>'+rs.map(pitem).join(''):''))||'<p class="empty">No matches. Try a broader search.</p>'
+ $('#results').innerHTML=(unis.length?'<h3>Universities · '+unis.length+'</h3>'+unis.map(s=>bt('uni:'+s.id,logos(s)+esc(s.school)+'<small>'+count(allLabs(s).length,'lab')+'</small>','','res')).join(''):'')+((ls.length?'<h3>Labs · '+ls.length+'</h3>'+ls.map(l=>pick(l)).join(''):'')+(rs.length?'<h3>Pathways · '+rs.length+'</h3>'+rs.map(pitem).join(''):''))||'<p class="empty">No matches. Try a broader search.</p>'
  }
  q.oninput=results;results()
 }
@@ -171,7 +228,7 @@ function rows(){
  if(!$('#rows'))return
  let content=''
  if(view==='routes')content=rp().map(p=>'<div class="card tableRow">'+bt('route:'+p.id,logos(owner(p))+'<span class="name"><b>'+esc(p.school)+'</b><small>'+esc(p.program)+'</small></span><span class="info">'+esc(p.style)+'</span><span class="due">'+esc(get(p.id).deadline||p.date)+'</span>','','fill')+mark(p.id)+'</div>').join('')
- if(view==='outreach')content=filtered().map(l=>'<div class="card tableRow">'+bt('lab:'+l.key+':'+l.id+':2',logos(owner(P[l.id]))+'<span class="name"><b>'+esc(l.pi)+'</b><small>'+esc(P[l.id].school)+'</small></span><span class="info">'+esc(status(l))+'</span><span class="due">'+esc(get(l.key).follow||'')+'</span>','','fill')+mark(l.key)+'</div>').join('')
+ if(view==='outreach')content=filtered().map(l=>'<div class="card tableRow">'+bt('lab:'+l.key+':'+l.id+':2',faces(l)+'<span class="name"><b>'+esc(l.pi)+'</b><small>'+esc(l.lab)+' · '+esc(P[l.id].school)+'</small></span><span class="info">'+esc(status(l))+'</span><span class="due">'+esc(get(l.key).follow||'')+'</span>','','fill')+mark(l.key)+'</div>').join('')
  if(view==='saved')content=S.filter(s=>get('uni-'+s.id).saved).map(s=>'<div class="card tableRow">'+bt('uni:'+s.id,logos(s)+esc(s.school),'','fill')+mark('uni-'+s.id)+'</div>').join('')+A.filter(p=>get(p.id).saved).map(pitem).join('')+L.filter(l=>get(l.key).saved).map(l=>pick(l)).join('')
  $('#rows').innerHTML=content||'<p class="empty">'+(view==='saved'?'Use the bookmark on a university, pathway or lab to save it here.':'No results for these filters.')+'</p>'
 }
@@ -180,7 +237,7 @@ function guide(){
  $('#app').innerHTML='<section class="page guidepage"><h1>Application guide</h1><p>Fall 2028 entry · Research compiled December 26, 2026</p>'+(settings.guide?'<a class="btn primary" target="_blank" href="'+settings.guide+'">Open full 42-page guide</a>':'')+
  '<h2>Where to start</h2><p>MIT brings together cardiac mechanics, surgical robotics and autonomous treatment. Northwestern connects rhythm therapy, device electronics and biochemical sensing. Boston University is especially relevant for soft robots that operate on a beating heart.</p><p>'+esc(settings.goal||'Investigate these 12 program settings first. Confirm each faculty member’s advising route and availability before deciding where to apply.')+'</p>'+order.map(k=>pitem(P[k])).join('')+
  '<h2>Application timeline</h2>'+[['January–April 2027','Read recent papers from your strongest matches. Record one research question and the experiment you would propose.'],['May–August','Write a short CV and one-page research summary. Ask three mentors to write detailed recommendations.'],['August–October','Recheck eligibility, deadlines and outreach policies. Contact relevant labs where welcome. HST asks you to wait until after application review.'],['November–December','Aim to prepare early applications by November 15. Verify transcripts, recommendations and test exemptions.'],['Early 2028','Compare supervision, funding guarantees, clinical access, summer support and options if you switch labs.']].map(([t,v])=>'<div class="box"><b>'+t+'</b><p>'+v+'</p></div>').join('')+
- '<h2>What the map covers</h2><p>108 research groups across 41 university settings. The 57 routes include alternative departments and an SM-first path. Joint programs count as one setting. Shared labs can appear more than once. Priorities are recommendations. Clinical teams may need a co-advisor. Historical projects do not guarantee new positions.</p></section>'
+ '<h2>Reading faculty profiles</h2><p>Labs include cardiac research and transferable methods such as surgical robotics and closed-loop control. Ask whether a cardiac project has clinical support. Group labels may describe a project or research focus when a formal lab name is unavailable.</p><p>OpenAlex metrics refer to individual authors across their careers. An h-index of 20 means at least 20 works have 20 or more citations each. The i10-index counts works with at least 10 citations. Coverage, name ambiguity and career length affect these numbers. Follow each author link to check the underlying record.</p><h2>What the map covers</h2><p>108 research groups across 41 university settings. The 57 routes include alternative departments and an SM-first path. Joint programs count as one setting. Shared labs can appear more than once. Priorities are recommendations. Clinical teams may need a co-advisor. Historical projects do not guarantee new positions.</p></section>'
 }
 function download(name,data,type){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
@@ -202,20 +259,23 @@ document.addEventListener('click',e=>{
  let [cmd,x,y,z]=el.dataset.a.split(':')
  if(cmd!=='save')$('#search').close()
  switch(cmd){
- case 'go':go(x);break
+ case 'go':if(x==='explore')mode='tree';go(x);break
  case 'mode':mode=x;explore();break
- case 'fold':if(innerWidth<=900)$('#app').classList.toggle('reveal');else{collapsed=!collapsed;explore()}break
+ case 'fold':if(innerWidth<=900)$('#app').classList.toggle('reveal');else{if(focusPath)showSchools=!showSchools;else collapsed=!collapsed;explore()}break
  case 'uni':if(!allLabs(S.find(s=>s.id===x)).some(fitLab)){tier='';topic=''}sidebar='';go('explore',x);break
- case 'all':search(true);break
+
  case 'uniInfo':overview();break
- case 'focus':go('explore',school.id+'/'+x);break
+ case 'focus':{
+   if(!labs(P[x]).some(fitLab)){tier='';topic=''}
+   go('explore',owner(P[x]).id+'/'+x);break
+ }
  case 'step':route(x);if(y)$('#'+y).scrollIntoView({block:'start'});break
- case 'route':route(x);break
+ case 'route':mode='tree';if(!labs(P[x]).some(fitLab)){topic=tier=''}go('explore',owner(P[x]).id+'/'+x);break
  case 'program':route(x,+y);break
  case 'lab':lab(x,y,Number(z||0));break
  case 'filter':filters();break
  case 'applyfilter':topic=$('#area').value;tier=$('#tier').value;sortAlpha=$('#alpha').checked;closeAll();go('explore',(S.filter(s=>allLabs(s).some(fitLab)).find(s=>s===school)||S.find(s=>allLabs(s).some(fitLab))||school).id);break
- case 'reset':tier='';topic='';sidebar='';sortAlpha=false;closeAll();explore();break
+ case 'reset':tier='';topic='';sidebar='';sortAlpha=false;closeAll();draw();break
  case 'expand':if(expanded.has(x))expanded.delete(x);else expanded.add(x);renderMap();break
  case 'zoom':zoom(+x);break
  case 'fit':fit();break
@@ -231,11 +291,11 @@ window.onkeydown=e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.pre
 window.onhashchange=draw
 let timer;window.onresize=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(view==='explore')renderMap()},100)}
 async function init(){
- const [data,schoolsData]=await Promise.all(['data','schools'].map(f=>fetch(f+'.json').then(r=>r.json())))
- L=data.labs;P=data.progs;src=data.sources;A=Object.values(P);S=schoolsData
+ const [data,schoolsData,geography,people]=await Promise.all(['data','schools','geo','profiles'].map(f=>fetch(f+'.json').then(r=>r.json())))
+ geo=geography;faculty=people;L=data.labs;P=data.progs;src=data.sources;A=Object.values(P);S=schoolsData
  const rank=s=>orgs.includes(s.id)?orgs.indexOf(s.id):99
  S.sort((a,b)=>rank(a)-rank(b)||(rank(a)===99?a.school.localeCompare(b.school):0))
- $('#account').textContent=settings.initials||'CA';$('#account').onclick=account
+ $('#account').textContent=settings.initials||'OS';$('#account').onclick=account
  $('#find').innerHTML=icon('search',19)+'<span>Search</span><kbd>⌘ K</kbd>';$('#find').onclick=()=>search()
  draw();document.fonts.ready.then(()=>{if(view==='explore')renderMap()})
 }

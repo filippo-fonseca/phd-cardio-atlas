@@ -189,3 +189,136 @@ input,textarea,select{font-size:1rem}
 .root .photo{object-position:50% 35%}
 @media(max-width:680px){.crumb button:first-child,.crumb svg:first-of-type{display:none}.crumb b{max-width:30vw}.crumb .parent{font-size:.81rem}}
 @media(max-width:410px){.crumb .parent+svg{display:block}}
+
+/* University atlas */
+:root{--blue:#2355d7;--sky:#edf3ff;--bar:68px;color:#13223c}
+.brand{letter-spacing:-.052em;gap:8px;font-weight:700}
+.brand b{color:var(--blue);font-weight:750}.brand img{width:39px}
+#app.home{display:grid;grid-template-columns:clamp(342px,27vw,430px) 1fr;overflow:hidden}
+.directory{display:flex;flex-direction:column;min-height:0;min-width:0;background:white;border-right:1px solid var(--line)}
+.directoryHead{padding:26px 22px 16px;border-bottom:1px solid var(--line)}
+.directory h1{font-size:1.65rem;margin:0 0 4px}
+#summary{color:#60708a;font-size:.875rem;margin-bottom:21px;display:flex;align-items:center;gap:10px}
+#summary button{margin-left:auto;font-size:.8rem}
+.criteria{display:grid;grid-template-columns:1.2fr 1fr;gap:8px;margin-top:10px}
+.criteria select{font-size:.815rem;padding-left:10px;padding-right:29px}
+#campusList{overflow:auto;padding:5px 10px 16px}
+.campus{display:flex;text-align:left;width:100%;gap:13px;padding:16px 11px;border-bottom:1px solid #edf0f5}
+.campus:hover,.campus:focus-visible{background:#f3f7ff;border-radius:10px}
+.campus .logos{width:35px;height:33px}
+.campus .totals{text-align:right;color:#2b4165;font-weight:600;font-size:.82rem}
+.campus small{font-size:.8rem}
+.campus>svg{color:#98a6b9;margin-left:-7px}
+.geography{position:relative;min-width:0;background-color:#e2eef9;background-image:linear-gradient(#abc5dc30 1px,transparent 1px),linear-gradient(90deg,#abc5dc30 1px,transparent 1px);background-size:52px 52px;overflow:hidden;isolation:isolate}
+.regions{position:absolute;top:22px;left:50%;transform:translateX(-50%);display:flex;padding:4px;border-radius:12px;box-shadow:0 2px 10px #15396615;border:1px solid #d6e1ec;background:white;white-space:nowrap;z-index:3}
+.regions button{padding:7px 16px;color:#566880;font-size:.86rem;border-radius:8px}
+.regions button:hover{background:#eef4ff}
+.regions .on,.regions .on:hover{background:var(--blue);color:white;font-weight:600}
+.viewport{position:absolute;inset:74px 0 56px;cursor:grab;user-select:none;touch-action:none}
+.viewport:active{cursor:grabbing}
+#land,#markers{position:absolute;inset:0;pointer-events:none;overflow:visible}
+#land{width:975px;height:620px;transform-origin:0 0}
+#land path{fill:#fafcfd;stroke:#becfde;vector-effect:non-scaling-stroke;stroke-width:1.25px;stroke-linejoin:round}
+#land text{fill:#93a7b9;text-anchor:middle;dominant-baseline:central;font-size:11px;letter-spacing:.08em;font-weight:600}
+.pin{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:white;box-shadow:0 3px 9px #1b386335,0 0 0 1px #96b1cf;border:2px solid white;pointer-events:auto}
+.pin .logos{width:27px;height:25px}
+.pin b{position:absolute;top:-8px;right:-8px;min-width:20px;padding:1px 4px;border-radius:14px;background:var(--blue);color:white;font-size:.72rem;border:1.5px solid white}
+.pin .tip{position:absolute;bottom:calc(100% + 9px);padding:6px 10px;border-radius:7px;color:white;background:#13223c;font-size:.8rem;width:max-content;max-width:185px;display:none;pointer-events:none}
+.pin:is(:hover,:focus-visible,.highlight){z-index:2;border-color:var(--blue);box-shadow:0 0 0 6px #2a5de121,0 4px 16px #24354c33}
+.pin:is(:hover,:focus-visible,.highlight) .tip{display:block}
+.mapSource{position:absolute;bottom:18px;right:22px;color:#536e88;font-size:.74rem}
+#nearby{position:absolute;z-index:5;width:min(345px,96%);max-height:85%;overflow:auto;background:white;box-shadow:0 8px 38px #16335130;border-radius:14px}
+#nearby .campus{padding:11px 15px}
+#nearby .dtop{padding:14px 16px}
+#nearby .dtop button{margin-left:auto}
+.faces{display:flex;flex-shrink:0}
+.portrait{object-fit:cover;object-position:center 30%;width:42px;height:42px;border-radius:50%;background:#edf1f7}
+.portrait+.portrait{margin-left:-15px;box-shadow:0 0 0 2px white}
+.bio{display:flex;align-items:center;gap:18px;margin:22px 0 17px}
+.bio .portrait{width:74px;height:74px}
+.bio h2,.bio p{margin:0}.bio .sub{margin-top:4px;font-size:.94rem}
+.stats{margin:18px 0}
+.values{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.values>div{padding:11px 4px;text-align:center;background:#f3f6fb;border-radius:9px;font-size:1.04rem;font-variant-numeric:tabular-nums}
+.values>div:first-child{background:var(--sky);color:var(--blue)}
+.stats small{font-size:.78rem}
+.labcard.node{width:298px}.labcard .fill{padding:11px 0 11px 13px;gap:11px}
+.labcard .name strong{display:block}
+.labcard .labname{font-size:.82rem;color:#42536f}
+.node .labname{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.labcard .byline{font-size:.75rem;color:#566b89}
+.labcard .save{width:27px}
+.labcard .faces:has(.portrait+.portrait) .portrait{width:33px;height:33px}
+.focusHead{display:flex;align-items:center;gap:18px;padding:15px 24px;border-bottom:1px solid #cfdff8;background:linear-gradient(100deg,#e5eeff,#f6faff)}
+.focusHead h1{font-size:1.23rem;margin:2px 0 0;letter-spacing:-.02em}
+.focusHead small{font-size:.71rem;letter-spacing:.09em;text-transform:uppercase;color:#244faf;font-weight:700}
+.focusHead button{flex:none;color:var(--blue)}
+.focusHead .primary{margin-left:auto;color:#fff}
+.lineage{display:flex;align-items:center;gap:35px}
+.context{width:155px;display:flex;flex-direction:column;position:relative;gap:15px;opacity:.68;filter:saturate(.48);transition:opacity .2s,filter .2s}
+.context:hover,.context:focus-within{opacity:1;filter:none}
+.context:before{content:'';position:absolute;left:12px;top:50px;bottom:24px;width:2px;background:#afbfda}
+.context .campusParent{padding:14px;flex-direction:column;gap:5px;line-height:1.25}
+.campusParent small{display:flex;align-items:center;gap:2px;color:var(--blue)}
+.sibling{margin-left:24px;padding:11px;text-align:left;font-size:.81rem}
+.sibling:before{content:'';position:absolute;width:12px;right:100%;height:2px;background:#afbfda}
+.currentPath{width:190px;padding:17px;border:2px solid #4673eb;box-shadow:0 0 0 5px #e0ebff,0 6px 16px #16356610;overflow:visible;background:white}
+.currentPath .rootbutton strong{display:block;line-height:1.23;font-size:1.12rem;margin:15px 0 6px}
+.currentPath .routecap{color:var(--blue);background:var(--sky)}
+.currentPath .save{box-shadow:none;top:15px;right:8px}
+.currentPath:before{content:'';position:absolute;right:100%;width:36px;border-top:2px dashed #9bb6e6;top:50%}
+.inside .toolbar{height:50px}
+.inside .groups{gap:23px}
+.inside .leaves{gap:8px}
+.inside .labcard{min-height:60px}
+.inside .labcard .fill{padding-block:8px}
+.vertical .lineage{flex-direction:column;gap:12px}
+.vertical .context{width:100%;flex-direction:row;overflow:auto;gap:8px;padding:4px}
+.vertical .context button{min-width:120px;flex:1;flex-direction:row;margin:0;font-size:.77rem;padding:9px}
+.vertical .context .logos,.vertical .context small,.vertical .context:before,.vertical .currentPath:before,.vertical .sibling:before{display:none}
+.vertical .labcard.node{width:100%}
+@media(max-width:1160px){
+ nav{gap:15px} header{padding:0 16px;gap:12px}.brand{font-size:1.17rem}.brand img{width:33px}
+ #find kbd{display:none}
+}
+@media(max-width:960px){
+ nav button svg{display:none}nav{gap:12px}nav button{font-size:.82rem}.regions button{padding:7px 10px}
+}
+@media(max-width:830px){
+ :root{--bar:103px}
+ header{flex-wrap:wrap;gap:0;padding:0 16px;align-content:space-between}.brand,.end{height:57px}.brand{font-size:1.23rem}
+ nav{order:3;height:45px;width:100%;justify-content:space-between;gap:6px}
+ #app.home{display:flex;flex-direction:column;overflow:auto}
+ .directory{display:contents}
+ .directoryHead{background:white;padding:14px 15px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:9px}
+ .directoryHead h1{font-size:1.25rem;margin:0}
+ #summary{font-size:.74rem;margin:0;gap:6px}#summary button{font-size:.72rem}
+ .directoryHead .finder,.criteria{grid-column:1/-1;margin:0}
+ .geography{flex:none;height:clamp(325px,47dvh,510px)}
+ #campusList{order:3;overflow:visible;background:white}
+ .regions{top:10px;max-width:98%;padding:3px}.regions button{padding:6px 2.3vw;font-size:.78rem}
+ .viewport{inset:50px 0 40px}
+ .geography .controls{bottom:10px;left:10px;padding:1px}
+ .mapSource{bottom:14px;right:14px;font-size:.68rem}
+ .focusHead{padding:12px;gap:12px}.focusHead h1{font-size:1rem}
+ .focusHead .primary{display:none}.focusHead button{max-width:30%;padding:6px;font-size:.75rem}
+ .inside .crumb button.parent{display:none}.inside .crumb svg{display:none}.inside .crumb b{max-width:42vw}
+}
+@media(max-width:600px){
+ .pin{width:34px;height:34px}.pin .logos{width:21px;height:20px}
+ .pin b{font-size:.68rem;min-width:16px;top:-7px;right:-6px}
+ .bio .portrait{width:57px;height:57px}
+ .bio h2{font-size:1.25rem}
+ .values>div{font-size:.87rem}.values small{font-size:.7rem}
+ .labcard .fill{gap:8px;padding-left:9px}
+ nav button{font-size:clamp(.66rem,3.12vw,.82rem)}
+ .focusHead h1{font-size:.92rem}
+ .geography .pin .tip{display:none}
+}
+@media(max-width:380px){
+ .regions button{padding:5px 6px;font-size:.72rem}
+ .directoryHead{display:flex;flex-wrap:wrap}.criteria,.directoryHead .finder{flex-basis:100%}
+ .directoryHead h1{font-size:1.12rem}
+ #summary{font-size:.68rem}
+ .vertical .leaves,.vertical .groups{margin-left:8px;padding-left:12px}
+}
