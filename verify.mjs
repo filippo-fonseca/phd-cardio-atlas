@@ -30,3 +30,21 @@ for(const r of [...routes,...labs])for(const k of r.sources.split(' ')){
 }
 assert.deepEqual([43,1,10].map(i=>labs[i-1].pi),['Xuanhe Zhao','Ellen Roche','Giovanni Traverso'])
 console.log('Verified 41 university settings, 57 program routes, 108 labs and 295 source records.')
+
+const {groups,retrieved}=JSON.parse(read('profiles.json'))
+assert(Number.isFinite(Date.parse(retrieved)))
+const people=Object.values(groups).flat()
+assert.equal(new Set(people.map(p=>p.author)).size,people.length)
+for(const lab of labs){
+ if(lab.key==='PorterfieldgroupCO')continue
+ assert.equal(groups[lab.key].map(p=>p.name).join(' and '),lab.pi)
+}
+for(const p of people){
+ assert.match(p.author,/^A\d+$/)
+ assert.equal(new URL(p.source).protocol,'https:')
+ for(const value of [p.h,p.i10,p.works,p.citations])assert(Number.isInteger(value)&&value>=0,p.name)
+ assert(p.h<=p.works&&p.i10<=p.works&&p.h**2<=p.citations,p.name)
+ const image=readFileSync('dist/portraits/'+p.author+'.webp')
+ assert.equal(image.toString('ascii',8,12),'WEBP',p.name)
+}
+console.log('Verified '+people.length+' individual portraits and OpenAlex records.')

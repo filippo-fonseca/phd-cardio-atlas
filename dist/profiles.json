@@ -1,0 +1,1191 @@
+{
+  "retrieved": "2026-12-27",
+  "groups": {
+    "EllenRocheHST": [
+      {
+        "name": "Ellen Roche",
+        "author": "A5029300545",
+        "h": 35,
+        "i10": 73,
+        "works": 161,
+        "citations": 6761,
+        "source": "https://hst.mit.edu/faculty-research/faculty/roche-ellen"
+      }
+    ],
+    "IgorEfimovNW": [
+      {
+        "name": "Igor Efimov",
+        "author": "A5001025616",
+        "h": 76,
+        "i10": 272,
+        "works": 578,
+        "citations": 20330,
+        "source": "https://www.mccormick.northwestern.edu/research-faculty/directory/profiles/efimov-igor.html"
+      }
+    ],
+    "JohnARogersNW": [
+      {
+        "name": "John A. Rogers",
+        "author": "A5045551635",
+        "h": 223,
+        "i10": 979,
+        "works": 1623,
+        "citations": 195935,
+        "source": "https://news.northwestern.edu/for-journalists/faculty-experts/expert/john-rogers"
+      }
+    ],
+    "OmerInanGTE": [
+      {
+        "name": "Omer Inan",
+        "author": "A5076927036",
+        "h": 54,
+        "i10": 206,
+        "works": 405,
+        "citations": 12646,
+        "source": "https://ece.gatech.edu/directory/omer-t-inan"
+      }
+    ],
+    "ShengXuSE": [
+      {
+        "name": "Sheng Xu",
+        "author": "A5040628628",
+        "h": 65,
+        "i10": 88,
+        "works": 142,
+        "citations": 23334,
+        "source": "https://med.stanford.edu/profiles/sheng-xu"
+      }
+    ],
+    "JamesAntakiCU": [
+      {
+        "name": "James Antaki",
+        "author": "A5048217378",
+        "h": 50,
+        "i10": 190,
+        "works": 426,
+        "citations": 8661,
+        "source": "https://www.duffield.cornell.edu/people/james-francis-antaki/"
+      }
+    ],
+    "ElisaKonofagouCB": [
+      {
+        "name": "Elisa Konofagou",
+        "author": "A5000454252",
+        "h": 84,
+        "i10": 285,
+        "works": 679,
+        "citations": 22166,
+        "source": "https://www.worldsciencefestival.com/participants/elisa-konofagou/"
+      }
+    ],
+    "PierreDupontHST": [
+      {
+        "name": "Pierre Dupont",
+        "author": "A5041400572",
+        "h": 50,
+        "i10": 130,
+        "works": 241,
+        "citations": 15314,
+        "source": "https://robotics.tch.harvard.edu/team/"
+      }
+    ],
+    "NanshuLuTX": [
+      {
+        "name": "Nanshu Lu",
+        "author": "A5039650266",
+        "h": 73,
+        "i10": 129,
+        "works": 203,
+        "citations": 33438,
+        "source": "https://bme.utexas.edu/person/nanshu-lu-2/"
+      }
+    ],
+    "GiovanniTraversoHST": [
+      {
+        "name": "Giovanni Traverso",
+        "author": "A5028026814",
+        "h": 70,
+        "i10": 163,
+        "works": 292,
+        "citations": 22464,
+        "source": "https://imes.mit.edu/people/traverso-giovanni"
+      }
+    ],
+    "SalahAlZaitiRO": [
+      {
+        "name": "Salah Al-Zaiti",
+        "author": "A5020870582",
+        "h": 26,
+        "i10": 53,
+        "works": 259,
+        "citations": 3598,
+        "source": "https://son.rochester.edu/newsroom/2024/al-zaiti-joins-faculty.html"
+      }
+    ],
+    "ShanaKelleyNW": [
+      {
+        "name": "Shana Kelley",
+        "author": "A5023006306",
+        "h": 101,
+        "i10": 289,
+        "works": 394,
+        "citations": 41514,
+        "source": "https://crn.northwestern.edu/people/faculty/shana-kelley.html"
+      }
+    ],
+    "YueChenGT": [
+      {
+        "name": "Yue Chen",
+        "author": "A5100454834",
+        "h": 26,
+        "i10": 55,
+        "works": 155,
+        "citations": 4066,
+        "source": "https://bme.gatech.edu/bio/yue-chen"
+      }
+    ],
+    "JacobRobinsonRI": [
+      {
+        "name": "Jacob Robinson",
+        "author": "A5090124580",
+        "h": 47,
+        "i10": 100,
+        "works": 198,
+        "citations": 12036,
+        "source": "https://profiles.rice.edu/faculty/jacob-t-robinson"
+      }
+    ],
+    "BabakNazerUW": [
+      {
+        "name": "Babak Nazer",
+        "author": "A5009744084",
+        "h": 23,
+        "i10": 48,
+        "works": 209,
+        "citations": 1883,
+        "source": "https://cardiology.uw.edu/people/faculty/nazer-b"
+      }
+    ],
+    "LakshmiPrasadDasiGT": [
+      {
+        "name": "Lakshmi Prasad Dasi",
+        "author": "A5013397653",
+        "h": 41,
+        "i10": 118,
+        "works": 330,
+        "citations": 5547,
+        "source": "https://bme.gatech.edu/bio/lakshmi-prasad-dasi"
+      }
+    ],
+    "RamakrishnaMukkamalaPT": [
+      {
+        "name": "Ramakrishna Mukkamala",
+        "author": "A5076698656",
+        "h": 44,
+        "i10": 101,
+        "works": 207,
+        "citations": 7810,
+        "source": "https://retiamedical.com/about/company/"
+      }
+    ],
+    "QifaZhouUS": [
+      {
+        "name": "Qifa Zhou",
+        "author": "A5081250646",
+        "h": 74,
+        "i10": 327,
+        "works": 587,
+        "citations": 22490,
+        "source": "https://ibt.usc.edu/research-faculty/qifa-zhou-phd/"
+      }
+    ],
+    "ArashKheradvarUIC": [
+      {
+        "name": "Arash Kheradvar",
+        "author": "A5035570702",
+        "h": 35,
+        "i10": 63,
+        "works": 150,
+        "citations": 4899,
+        "source": "https://engineering.uci.edu/directory/kheradvar_arash.php"
+      }
+    ],
+    "PhilippGutrufAZ": [
+      {
+        "name": "Philipp Gutruf",
+        "author": "A5017456629",
+        "h": 48,
+        "i10": 73,
+        "works": 101,
+        "citations": 12953,
+        "source": "https://www.bme.engineering.arizona.edu/faculty-staff/faculty/philipp-gutruf"
+      }
+    ],
+    "PaulIaizzoMN": [
+      {
+        "name": "Paul Iaizzo",
+        "author": "A5038966090",
+        "h": 49,
+        "i10": 232,
+        "works": 651,
+        "citations": 9896,
+        "source": "https://congresosimulacion.cayetano.edu.pe/home/"
+      }
+    ],
+    "PedroIrazoquiJP": [
+      {
+        "name": "Pedro Irazoqui",
+        "author": "A5088246631",
+        "h": 41,
+        "i10": 82,
+        "works": 152,
+        "citations": 5183,
+        "source": "https://engineering.purdue.edu/Engr/People/ptProfile?resource_id=20328"
+      }
+    ],
+    "HTomSohSB": [
+      {
+        "name": "H. Tom Soh",
+        "author": "A5020581130",
+        "h": 76,
+        "i10": 165,
+        "works": 267,
+        "citations": 18014,
+        "source": "https://bioengineering.stanford.edu/people/hyongsok-tom-soh"
+      }
+    ],
+    "TommasoRanzaniBU": [
+      {
+        "name": "Tommaso Ranzani",
+        "author": "A5059155747",
+        "h": 29,
+        "i10": 46,
+        "works": 85,
+        "citations": 3974,
+        "source": "https://www.bu.edu/eng/profile/tommaso-ranzini-phd/"
+      }
+    ],
+    "JinOhHahnMD": [
+      {
+        "name": "Jin-Oh Hahn",
+        "author": "A5057276590",
+        "h": 36,
+        "i10": 116,
+        "works": 270,
+        "citations": 6730,
+        "source": "https://me.umd.edu/research/laboratory-control-and-information-systems"
+      }
+    ],
+    "AydinBabakhaniLE": [
+      {
+        "name": "Aydin Babakhani",
+        "author": "A5023297510",
+        "h": 29,
+        "i10": 79,
+        "works": 201,
+        "citations": 3896,
+        "source": "https://www.ee.ucla.edu/aydin-babakhani/"
+      }
+    ],
+    "AydoganOzcanLE": [
+      {
+        "name": "Aydogan Ozcan",
+        "author": "A5016207990",
+        "h": 115,
+        "i10": 353,
+        "works": 1029,
+        "citations": 48468,
+        "source": "https://samueli.ucla.edu/people/aydogan-ozcan/"
+      }
+    ],
+    "DinoDiCarloLA": [
+      {
+        "name": "Dino Di Carlo",
+        "author": "A5087323774",
+        "h": 90,
+        "i10": 243,
+        "works": 477,
+        "citations": 34565,
+        "source": "https://samueli.ucla.edu/people/dino-di-carlo/"
+      }
+    ],
+    "JunChenLA": [
+      {
+        "name": "Jun Chen",
+        "author": "A5100450180",
+        "h": 141,
+        "i10": 339,
+        "works": 494,
+        "citations": 64968,
+        "source": "https://samueli.ucla.edu/people/junchen/"
+      }
+    ],
+    "TzungHsiaiLA": [
+      {
+        "name": "Tzung Hsiai",
+        "author": "A5081322672",
+        "h": 54,
+        "i10": 165,
+        "works": 350,
+        "citations": 12414,
+        "source": "https://samueli.ucla.edu/people/tzung-hsiai/"
+      }
+    ],
+    "NataliaTrayanovaJP": [
+      {
+        "name": "Natalia Trayanova",
+        "author": "A5070924694",
+        "h": 79,
+        "i10": 317,
+        "works": 687,
+        "citations": 23070,
+        "source": "https://www.afsymposium.com/natalia-trayanova-md"
+      }
+    ],
+    "MuyinatuALedijuBellJP": [
+      {
+        "name": "Muyinatu A. Lediju Bell",
+        "author": "A5003188378",
+        "h": 41,
+        "i10": 109,
+        "works": 246,
+        "citations": 5620,
+        "source": "https://blackinrobotics.org/speakers-bureau"
+      }
+    ],
+    "AxelKriegerJM": [
+      {
+        "name": "Axel Krieger",
+        "author": "A5008331040",
+        "h": 39,
+        "i10": 122,
+        "works": 269,
+        "citations": 7627,
+        "source": "https://pericorllc.com/meet-our-team/"
+      }
+    ],
+    "AlisonMarsdenSB": [
+      {
+        "name": "Alison Marsden",
+        "author": "A5087790536",
+        "h": 66,
+        "i10": 214,
+        "works": 665,
+        "citations": 14001,
+        "source": "https://profiles.stanford.edu/alison-marsden"
+      }
+    ],
+    "YJosephWooSB": [
+      {
+        "name": "Y. Joseph Woo",
+        "author": "A5063472572",
+        "h": 81,
+        "i10": 304,
+        "works": 775,
+        "citations": 41537,
+        "source": "https://med.stanford.edu/woolab/lab-members.html"
+      }
+    ],
+    "ToddColemanSB": [
+      {
+        "name": "Todd Coleman",
+        "author": "A5046582466",
+        "h": 32,
+        "i10": 89,
+        "works": 249,
+        "citations": 10598,
+        "source": "https://jacobsschool.ucsd.edu/faculty/profile?id=331"
+      }
+    ],
+    "AdaPoonSE": [
+      {
+        "name": "Ada Poon",
+        "author": "A5027544012",
+        "h": 36,
+        "i10": 56,
+        "works": 131,
+        "citations": 6964,
+        "source": "https://vascular.stanford.edu/profiles/ada-poon"
+      }
+    ],
+    "AminArbabianSE": [
+      {
+        "name": "Amin Arbabian",
+        "author": "A5064429773",
+        "h": 34,
+        "i10": 85,
+        "works": 185,
+        "citations": 4455,
+        "source": "https://engineering.stanford.edu/people/amin-arbabian"
+      }
+    ],
+    "JeremyDahlSE": [
+      {
+        "name": "Jeremy Dahl",
+        "author": "A5091413823",
+        "h": 45,
+        "i10": 120,
+        "works": 302,
+        "citations": 7533,
+        "source": "https://medicine.stanford.edu/profiles/jeremy-dahl"
+      }
+    ],
+    "ZhenanBaoSC": [
+      {
+        "name": "Zhenan Bao",
+        "author": "A5100384245",
+        "h": 233,
+        "i10": 766,
+        "works": 1127,
+        "citations": 204104,
+        "source": "https://profiles.stanford.edu/zhenan-bao"
+      }
+    ],
+    "AllisonOkamuraSM": [
+      {
+        "name": "Allison Okamura",
+        "author": "A5067958710",
+        "h": 83,
+        "i10": 333,
+        "works": 524,
+        "citations": 26642,
+        "source": "https://engineering.stanford.edu/people/allison-okamura"
+      }
+    ],
+    "AhmadBahaiHST": [
+      {
+        "name": "Ahmad Bahai",
+        "author": "A5004059187",
+        "h": 31,
+        "i10": 50,
+        "works": 110,
+        "citations": 9209,
+        "source": "https://www.rle.mit.edu/people/ahmad-bahai/"
+      }
+    ],
+    "XuanheZhaoHST": [
+      {
+        "name": "Xuanhe Zhao",
+        "author": "A5023656879",
+        "h": 112,
+        "i10": 205,
+        "works": 304,
+        "citations": 64858,
+        "source": "https://meche.mit.edu/people/faculty/zhaox%40mit.edu"
+      }
+    ],
+    "CananDadevirenHST": [
+      {
+        "name": "Canan Dağdeviren",
+        "author": "A5041112647",
+        "h": 34,
+        "i10": 47,
+        "works": 83,
+        "citations": 11885,
+        "source": "https://conformabledecoders.media.mit.edu/people/canand.html"
+      }
+    ],
+    "ConorWalshHVD": [
+      {
+        "name": "Conor Walsh",
+        "author": "A5028193094",
+        "h": 84,
+        "i10": 203,
+        "works": 373,
+        "citations": 29493,
+        "source": "https://wyss.harvard.edu/team/core-faculty/conor-walsh/"
+      }
+    ],
+    "WHongYeoGT": [
+      {
+        "name": "W. Hong Yeo",
+        "author": "A5061802675",
+        "h": 60,
+        "i10": 173,
+        "works": 330,
+        "citations": 17754,
+        "source": "https://bme.gatech.edu/bio/w-hong-yeo"
+      }
+    ],
+    "RobMacLeodUT": [
+      {
+        "name": "Rob MacLeod",
+        "author": "A5023536951",
+        "h": 57,
+        "i10": 191,
+        "works": 469,
+        "citations": 14385,
+        "source": "https://www.bme.utah.edu/profile/?unid=u0035742"
+      }
+    ],
+    "MarvinDoyleyRO": [
+      {
+        "name": "Marvin Doyley",
+        "author": "A5082904033",
+        "h": 35,
+        "i10": 85,
+        "works": 222,
+        "citations": 5120,
+        "source": "https://www.hajim.rochester.edu/ece/people/visiting_and_emeritus/doyley_marvin/index.html"
+      }
+    ],
+    "DejiAkinwandeTE": [
+      {
+        "name": "Deji Akinwande",
+        "author": "A5063313700",
+        "h": 80,
+        "i10": 252,
+        "works": 488,
+        "citations": 39745,
+        "source": "https://bme.utexas.edu/cockrell_person_department/electrical-and-computer-engineering/"
+      }
+    ],
+    "WilliamFederspielPT": [
+      {
+        "name": "William Federspiel",
+        "author": "A5066540105",
+        "h": 37,
+        "i10": 94,
+        "works": 211,
+        "citations": 4879,
+        "source": "https://www.engineering.pitt.edu/subsites/programs/cbtp/people/mentors/federspiel-william/"
+      }
+    ],
+    "AntonioDAmorePT": [
+      {
+        "name": "Antonio D’Amore",
+        "author": "A5067981873",
+        "h": 32,
+        "i10": 54,
+        "works": 200,
+        "citations": 3744,
+        "source": "https://www.surgery.pitt.edu/people/antonio-d-amore-phd"
+      }
+    ],
+    "KeefeManningPS": [
+      {
+        "name": "Keefe Manning",
+        "author": "A5074765914",
+        "h": 30,
+        "i10": 82,
+        "works": 185,
+        "citations": 3383,
+        "source": "https://www.engr.psu.edu/directory/directory-detail-g.aspx?q=KBM10"
+      }
+    ],
+    "AmyThrockmortonDR": [
+      {
+        "name": "Amy Throckmorton",
+        "author": "A5004314458",
+        "h": 27,
+        "i10": 53,
+        "works": 135,
+        "citations": 2026,
+        "source": "https://drexel.edu/biomed/faculty/core/ThrockmortonAmy/"
+      }
+    ],
+    "KiyotakaFukamachiCW": [
+      {
+        "name": "Kiyotaka Fukamachi",
+        "author": "A5025237525",
+        "h": 36,
+        "i10": 139,
+        "works": 422,
+        "citations": 5791,
+        "source": "https://www.lerner.ccf.org/news/article/?id=e1f724eb9f2e14825a6d314918892aad5bbae038&title=Celebrating+20+Years+of+Progress+in+Heart+Devices"
+      }
+    ],
+    "PramodBondeYA": [
+      {
+        "name": "Pramod Bonde",
+        "author": "A5072641083",
+        "h": 26,
+        "i10": 54,
+        "works": 206,
+        "citations": 3247,
+        "source": "https://medicine.yale.edu/lab/bonde/people/"
+      }
+    ],
+    "ZhenXuUM": [
+      {
+        "name": "Zhen Xu",
+        "author": "A5017355711",
+        "h": 60,
+        "i10": 152,
+        "works": 267,
+        "citations": 11774,
+        "source": "https://histotripsy.umich.edu/team_member/founder-zhen-xu/"
+      }
+    ],
+    "KennOldhamandCindyHsuMM": [
+      {
+        "name": "Kenn Oldham",
+        "author": "A5032749727",
+        "h": 23,
+        "i10": 52,
+        "works": 175,
+        "citations": 1795,
+        "source": "https://www.insight-cpr.com/team/"
+      },
+      {
+        "name": "Cindy Hsu",
+        "author": "A5008211557",
+        "h": 33,
+        "i10": 52,
+        "works": 117,
+        "citations": 7552,
+        "source": "https://newsroom.heart.org/file/cindy-hsu-m?action="
+      }
+    ],
+    "WeiGaoCA": [
+      {
+        "name": "Wei Gao",
+        "author": "A5079273603",
+        "h": 114,
+        "i10": 197,
+        "works": 311,
+        "citations": 54003,
+        "source": "https://www.eas.caltech.edu/people/weigao"
+      }
+    ],
+    "YuChongTaiCA": [
+      {
+        "name": "Yu-Chong Tai",
+        "author": "A5100812756",
+        "h": 48,
+        "i10": 169,
+        "works": 330,
+        "citations": 11778,
+        "source": "https://www.eas.caltech.edu/people/yctai"
+      }
+    ],
+    "KenShepardCE": [
+      {
+        "name": "Ken Shepard",
+        "author": "A5002706979",
+        "h": 70,
+        "i10": 203,
+        "works": 348,
+        "citations": 32569,
+        "source": "https://bioee.ee.columbia.edu/team/"
+      }
+    ],
+    "MikeAverkiouUW": [
+      {
+        "name": "Mike Averkiou",
+        "author": "A5039134743",
+        "h": 33,
+        "i10": 56,
+        "works": 148,
+        "citations": 4305,
+        "source": "https://bioe.uw.edu/portfolio-items/mike-averkiou/"
+      }
+    ],
+    "ShyamGollakotaUWA": [
+      {
+        "name": "Shyam Gollakota",
+        "author": "A5011077730",
+        "h": 61,
+        "i10": 105,
+        "works": 183,
+        "citations": 16070,
+        "source": "https://www.cs.washington.edu/people/faculty/shyam-gollakota/"
+      }
+    ],
+    "EdwardDamianoBU": [
+      {
+        "name": "Edward Damiano",
+        "author": "A5089763756",
+        "h": 34,
+        "i10": 54,
+        "works": 113,
+        "citations": 6668,
+        "source": "https://www.bu.edu/eng/profile/edward-damiano-ph-d/"
+      }
+    ],
+    "MarcBretonUV": [
+      {
+        "name": "Marc Breton",
+        "author": "A5089437051",
+        "h": 57,
+        "i10": 160,
+        "works": 283,
+        "citations": 13576,
+        "source": "https://med.virginia.edu/researchers/Marc-Breton-P0005455"
+      }
+    ],
+    "JosephWangSD": [
+      {
+        "name": "Joseph Wang",
+        "author": "A5100668859",
+        "h": 207,
+        "i10": 1234,
+        "works": 1583,
+        "citations": 172515,
+        "source": "https://matsci.ucsd.edu/faculty/joseph-wang"
+      }
+    ],
+    "PatrickMercierSDE": [
+      {
+        "name": "Patrick Mercier",
+        "author": "A5044161396",
+        "h": 55,
+        "i10": 162,
+        "works": 296,
+        "citations": 13832,
+        "source": "https://jacobsschool.ucsd.edu/people/profile/patrick-mercier"
+      }
+    ],
+    "OmidVeisehRI": [
+      {
+        "name": "Omid Veiseh",
+        "author": "A5044696485",
+        "h": 54,
+        "i10": 91,
+        "works": 162,
+        "citations": 17963,
+        "source": "https://profiles.rice.edu/faculty/omid-veiseh"
+      }
+    ],
+    "ShuvoRoyBC": [
+      {
+        "name": "Shuvo Roy",
+        "author": "A5029301841",
+        "h": 47,
+        "i10": 130,
+        "works": 247,
+        "citations": 8976,
+        "source": "https://profiles.ucsf.edu/shuvo.roy"
+      }
+    ],
+    "BozhiTianCHI": [
+      {
+        "name": "Bozhi Tian",
+        "author": "A5036016636",
+        "h": 70,
+        "i10": 154,
+        "works": 231,
+        "citations": 21231,
+        "source": "https://jamesfranckinstitute.uchicago.edu/people/profile/bozhi-tian/"
+      }
+    ],
+    "TejalDesaiBR": [
+      {
+        "name": "Tejal Desai",
+        "author": "A5047452431",
+        "h": 85,
+        "i10": 258,
+        "works": 402,
+        "citations": 22850,
+        "source": "https://engineering.brown.edu/people/tejal-desai"
+      }
+    ],
+    "ChiHwanLeePU": [
+      {
+        "name": "Chi Hwan Lee",
+        "author": "A5088885773",
+        "h": 49,
+        "i10": 82,
+        "works": 137,
+        "citations": 10889,
+        "source": "https://engineering.purdue.edu/BME/profile/chi.hwan.lee.1"
+      }
+    ],
+    "BabakZiaiePU": [
+      {
+        "name": "Babak Ziaie",
+        "author": "A5023612792",
+        "h": 45,
+        "i10": 137,
+        "works": 307,
+        "citations": 8786,
+        "source": "https://engineering.purdue.edu/ECE/People/Faculty/Awards/ptProfile?resource_id=2839"
+      }
+    ],
+    "RobertWebsterIIIVA": [
+      {
+        "name": "Robert Webster III",
+        "author": "A5009794922",
+        "h": 60,
+        "i10": 162,
+        "works": 289,
+        "citations": 15596,
+        "source": "https://www.vanderbilt.edu/vise/people/bob-webster/"
+      }
+    ],
+    "NabilSimaanVA": [
+      {
+        "name": "Nabil Simaan",
+        "author": "A5007822020",
+        "h": 48,
+        "i10": 114,
+        "works": 204,
+        "citations": 8608,
+        "source": "https://www.vanderbilt.edu/vise/people/nabil-simaan/"
+      }
+    ],
+    "MarkAllenPE": [
+      {
+        "name": "Mark Allen",
+        "author": "A5024864686",
+        "h": 62,
+        "i10": 262,
+        "works": 532,
+        "citations": 19135,
+        "source": "https://precise.seas.upenn.edu/events/seminar/20140205-precise-seminar-microfabricated-implantable-wireless-microsystems-permanent"
+      }
+    ],
+    "AliJaveyBK": [
+      {
+        "name": "Ali Javey",
+        "author": "A5038446954",
+        "h": 139,
+        "i10": 353,
+        "works": 538,
+        "citations": 83969,
+        "source": "https://vcresearch.berkeley.edu/faculty/ali-javey"
+      }
+    ],
+    "RikkyMullerBK": [
+      {
+        "name": "Rikky Muller",
+        "author": "A5009955932",
+        "h": 25,
+        "i10": 42,
+        "works": 103,
+        "citations": 3566,
+        "source": "https://vcresearch.berkeley.edu/faculty/rikky-muller"
+      }
+    ],
+    "CameronRiviereCR": [
+      {
+        "name": "Cameron Riviere",
+        "author": "A5050697502",
+        "h": 42,
+        "i10": 103,
+        "works": 229,
+        "citations": 6103,
+        "source": "https://engineering.cmu.edu/directory/bios/riviere-cameron.html"
+      }
+    ],
+    "EmiliaEntchevaGW": [
+      {
+        "name": "Emilia Entcheva",
+        "author": "A5048078446",
+        "h": 38,
+        "i10": 78,
+        "works": 169,
+        "citations": 5702,
+        "source": "https://www.sfb1425.uni-freiburg.de/seminar/crc-distinguished-lecturer-entcheva"
+      }
+    ],
+    "KeHuangTA": [
+      {
+        "name": "Ke Huang",
+        "author": "A5083064056",
+        "h": 37,
+        "i10": 50,
+        "works": 77,
+        "citations": 6496,
+        "source": "https://pharmacy.tamu.edu/directory/huang.html"
+      }
+    ],
+    "MohammadMalakootiWME": [
+      {
+        "name": "Mohammad Malakooti",
+        "author": "A5074703772",
+        "h": 33,
+        "i10": 48,
+        "works": 83,
+        "citations": 4117,
+        "source": "https://www.me.washington.edu/news/article/2024-02-12/harvesting-heartbeat-energy"
+      }
+    ],
+    "AnirbanSenGuptaCW": [
+      {
+        "name": "Anirban Sen Gupta",
+        "author": "A5070140867",
+        "h": 47,
+        "i10": 81,
+        "works": 159,
+        "citations": 6878,
+        "source": "https://case.edu/medicine/cvri/people/anirban-sen-gupta"
+      }
+    ],
+    "AlbertAJRogersSB": [
+      {
+        "name": "Albert “A.J.” Rogers",
+        "author": "A5005580719",
+        "h": 34,
+        "i10": 75,
+        "works": 316,
+        "citations": 4587,
+        "source": "https://med.stanford.edu/profiles/rogersaj"
+      }
+    ],
+    "JonathanRivnayNW": [
+      {
+        "name": "Jonathan Rivnay",
+        "author": "A5066036682",
+        "h": 88,
+        "i10": 162,
+        "works": 255,
+        "citations": 37216,
+        "source": "https://rivnay.northwestern.edu/team/"
+      }
+    ],
+    "GuillermoAmeerNW": [
+      {
+        "name": "Guillermo Ameer",
+        "author": "A5032101070",
+        "h": 56,
+        "i10": 131,
+        "works": 231,
+        "citations": 14020,
+        "source": "https://ameerlab.northwestern.edu/member_pages/guillermo_ameer.html"
+      }
+    ],
+    "MichaelMarklNW": [
+      {
+        "name": "Michael Markl",
+        "author": "A5044152080",
+        "h": 93,
+        "i10": 400,
+        "works": 1056,
+        "citations": 31515,
+        "source": "https://www.mccormick.northwestern.edu/research-faculty/directory/profiles/markl-michael.html"
+      }
+    ],
+    "JonathanButcherCU": [
+      {
+        "name": "Jonathan Butcher",
+        "author": "A5008887268",
+        "h": 52,
+        "i10": 114,
+        "works": 198,
+        "citations": 11833,
+        "source": "https://www.duffield.cornell.edu/people/jonathan-t-butcher/"
+      }
+    ],
+    "MichaelSacksTX": [
+      {
+        "name": "Michael Sacks",
+        "author": "A5057816481",
+        "h": 87,
+        "i10": 250,
+        "works": 437,
+        "citations": 23405,
+        "source": "https://bme.utexas.edu/person/michael-s-sacks/"
+      }
+    ],
+    "KitParkerHVD": [
+      {
+        "name": "Kit Parker",
+        "author": "A5028204678",
+        "h": 90,
+        "i10": 158,
+        "works": 230,
+        "citations": 26686,
+        "source": "https://seas.harvard.edu/person/kit-parker"
+      }
+    ],
+    "DavidMooneyHVD": [
+      {
+        "name": "David Mooney",
+        "author": "A5001336137",
+        "h": 183,
+        "i10": 569,
+        "works": 799,
+        "citations": 150897,
+        "source": "https://wyss.harvard.edu/team/core-faculty/david-mooney/"
+      }
+    ],
+    "SamirMitragotriHVD": [
+      {
+        "name": "Samir Mitragotri",
+        "author": "A5087180621",
+        "h": 133,
+        "i10": 346,
+        "works": 467,
+        "citations": 73705,
+        "source": "https://wyss.harvard.edu/team/core-faculty/samir-mitragotri/"
+      }
+    ],
+    "GordanaVunjakNovakovicCB": [
+      {
+        "name": "Gordana Vunjak-Novakovic",
+        "author": "A5078414342",
+        "h": 144,
+        "i10": 409,
+        "works": 677,
+        "citations": 63701,
+        "source": "https://systemsbiology.columbia.edu/faculty/gordana-vunjak-novakovic"
+      }
+    ],
+    "ChristopherChenBU": [
+      {
+        "name": "Christopher Chen",
+        "author": "A5100609547",
+        "h": 123,
+        "i10": 288,
+        "works": 527,
+        "citations": 72436,
+        "source": "https://www.bu.edu/eng/profile/christopher-chen-m-d-ph-d/"
+      }
+    ],
+    "DarrenRoblyerBU": [
+      {
+        "name": "Darren Roblyer",
+        "author": "A5039440633",
+        "h": 33,
+        "i10": 60,
+        "works": 192,
+        "citations": 3332,
+        "source": "https://www.bu.edu/eng/profile/darren-roblyer-ph-d/"
+      }
+    ],
+    "NenadBursacDU": [
+      {
+        "name": "Nenad Bursac",
+        "author": "A5037872393",
+        "h": 61,
+        "i10": 122,
+        "works": 222,
+        "citations": 13200,
+        "source": "https://medicine.duke.edu/divisions/cardiology/research/basic-research/cardiac-electrophysiology/cardiac-electrophysiology-and-tissue-engineering"
+      }
+    ],
+    "KathrynNightingaleDU": [
+      {
+        "name": "Kathryn Nightingale",
+        "author": "A5074563085",
+        "h": 59,
+        "i10": 107,
+        "works": 247,
+        "citations": 14571,
+        "source": "https://bme.duke.edu/people/kathryn-nightingale/"
+      }
+    ],
+    "RobertTranquilloMN": [
+      {
+        "name": "Robert Tranquillo",
+        "author": "A5073925292",
+        "h": 69,
+        "i10": 133,
+        "works": 220,
+        "citations": 13929,
+        "source": "https://www.bioeng.ucla.edu/upcoming-events/be-seminar-robert-tranquillo-ph-d-distinguished-mcknight-university-professor-department-head-university-of-minnesota/"
+      }
+    ],
+    "NathanSniadeckiUW": [
+      {
+        "name": "Nathan Sniadecki",
+        "author": "A5073085334",
+        "h": 42,
+        "i10": 76,
+        "works": 165,
+        "citations": 8242,
+        "source": "https://www.moles.washington.edu/faculty/nathan-sniadecki/"
+      }
+    ],
+    "AndrewMcCullochBME": [
+      {
+        "name": "Andrew McCulloch",
+        "author": "A5033811596",
+        "h": 82,
+        "i10": 282,
+        "works": 515,
+        "citations": 25729,
+        "source": "https://cmrg.ucsd.edu/people/andrew-d-mcculloch-ph-d/"
+      }
+    ],
+    "AdamFeinbergCM": [
+      {
+        "name": "Adam Feinberg",
+        "author": "A5086659893",
+        "h": 59,
+        "i10": 97,
+        "works": 151,
+        "citations": 16088,
+        "source": "https://www.cmu.edu/news/stories/archives/2020/december/3d-bioprinted-heart.html"
+      }
+    ],
+    "CarmelMajidiCM": [
+      {
+        "name": "Carmel Majidi",
+        "author": "A5050506400",
+        "h": 94,
+        "i10": 239,
+        "works": 372,
+        "citations": 29655,
+        "source": "https://engineering.cmu.edu/bioelectric-medicine/directory/bios/majidi-carmel.html"
+      }
+    ],
+    "JonathanSilvaWU": [
+      {
+        "name": "Jonathan Silva",
+        "author": "A5024769314",
+        "h": 29,
+        "i10": 56,
+        "works": 141,
+        "citations": 3840,
+        "source": "https://engineering.washu.edu/faculty/Jonathan-Silva.html"
+      }
+    ],
+    "NarineSarvazyanGW": [
+      {
+        "name": "Narine Sarvazyan",
+        "author": "A5072340502",
+        "h": 29,
+        "i10": 53,
+        "works": 158,
+        "citations": 3864,
+        "source": "https://faculty.smhs.gwu.edu/narine-sarvazyan"
+      }
+    ],
+    "StuartCampbellYA": [
+      {
+        "name": "Stuart Campbell",
+        "author": "A5088951482",
+        "h": 31,
+        "i10": 56,
+        "works": 175,
+        "citations": 2528,
+        "source": "https://cardiacmechanics.yale.edu/"
+      }
+    ],
+    "JamesDuncanYA": [
+      {
+        "name": "James Duncan",
+        "author": "A5046673670",
+        "h": 73,
+        "i10": 277,
+        "works": 482,
+        "citations": 24556,
+        "source": "https://engineering.yale.edu/research-and-faculty/faculty-directory/james-s-duncan"
+      }
+    ],
+    "PolinaAnikeevaHST": [
+      {
+        "name": "Polina Anikeeva",
+        "author": "A5009750653",
+        "h": 56,
+        "i10": 91,
+        "works": 166,
+        "citations": 14755,
+        "source": "https://bioelectronics.mit.edu/polina.html"
+      }
+    ],
+    "RussellTaylorJM": [
+      {
+        "name": "Russell Taylor",
+        "author": "A5004170925",
+        "h": 81,
+        "i10": 424,
+        "works": 692,
+        "citations": 32528,
+        "source": "https://ellis.eu/person/russell-h-taylor"
+      }
+    ]
+  }
+}
