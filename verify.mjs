@@ -56,3 +56,11 @@ for(const {id} of schools){
  assert(x>=0&&x<=975&&y>=0&&y<=620,id)
 }
 console.log('Verified all university markers.')
+
+for(const s of schools)assert(['1','2','3'].includes(s.universityTier),s.id)
+for(const l of labs){
+ assert(['direct','prior','potential'].includes(l.cardio.type),l.pi)
+ assert(l.cardio.note.length>25,l.pi)
+ assert.equal(new URL(l.cardio.source).protocol,'https:',l.pi)
+}
+console.log('Verified university tiers and cardiovascular evidence fields.')
