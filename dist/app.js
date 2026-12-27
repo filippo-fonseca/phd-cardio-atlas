@@ -53,9 +53,7 @@ function go(v,id){let hash=v==='home'?'#home':'#'+v+'/'+(id||school.id);if(locat
 function draw(){
  mapObserver?.disconnect()
  $('#app').onclick=null
- const old=$('.board'), origin=old?.querySelector('.currentPath')?.getBoundingClientRect()
- const prev=focusPath, previous=school
- const from=Object.fromEntries([...old?.querySelectorAll('[data-a^="focus:"]')||[]].map(b=>[b.dataset.a.slice(6),b.getBoundingClientRect()]))
+ const previous=school, prev=focusPath, before=treePositions()
  const [section,id,fid]=location.hash.slice(1).split('/');view=Object.hasOwn(titles,section)?section:'home';school=S.find(s=>s.id===id)||school||S[0];focusPath=paths(school).find(q=>q.id===fid);closeAll()
  $('#nav').innerHTML=Object.entries(titles).map(([v,n])=>bt('go:'+v,icon(v,18)+'<span>'+n+'</span>',n,v===view?'selected':'')).join('')
  $('#app').className=view; $('#app').scrollTop=0
@@ -64,29 +62,42 @@ function draw(){
  if(view==='home')home()
  else if(view==='explore'){
    explore()
-   if(old&&previous===school&&prev!==focusPath){
-     const target=focusPath?$('.currentPath'):$('.board [data-a="focus:'+prev?.id+'"]')
-     branchMotion(target,focusPath?from[focusPath.id]:origin)
-   }
+   if(before.size&&previous===school&&prev!==focusPath)branchMotion(before)
  }else if(view==='guide')guide();else directoryPage()
 }
-function branchMotion(target,from){
- if(!target||matchMedia('(prefers-reduced-motion: reduce)').matches)return
- const to=target.getBoundingClientRect(), board=$('.board')
- const ratio=to.width/target.offsetWidth
- const offset=from?[(from.left-to.left+(from.width-to.width)/2)/ratio,(from.top-to.top+(from.height-to.height)/2)/ratio]:[30,0]
- const timing={duration:440,easing:'cubic-bezier(.2,.8,.2,1)'}
- target.animate([{transform:`translate(${offset[0]}px,${offset[1]}px) scale(.86)`},{transform:'none'}],timing)
- board.querySelectorAll('.groups .node,.morelabs,.context,.root:not(.currentPath)').forEach(el=>{
-   if(el===target)return
+// Match the same school and program nodes across the two tree layouts.
+function treePositions(){
+ const positions=new Map()
+ for(const el of $$('.board .campusParent,.board .root,.board [data-a^="focus:"]')){
+   const key=el.classList.contains('currentPath')?focusPath.id:el.dataset.a?.startsWith('focus:')?el.dataset.a.slice(6):'university'
+   positions.set(key,{el,box:el.getBoundingClientRect()})
+ }
+ return positions
+}
+function branchMotion(before){
+ if(!$('.board')||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const timing={duration:450,easing:'cubic-bezier(.2,.8,.2,1)'}
+ const moved=new Set()
+ for(const [key,{el,box}] of treePositions()){
+   const start=before.get(key)?.box
+   if(!start||!box.width||!start.width)continue
+   const ratio=box.width/el.offsetWidth
+   const x=(start.x-box.x+(start.width-box.width)/2)/ratio
+   const y=(start.y-box.y+(start.height-box.height)/2)/ratio
+   const size=Math.max(.65,Math.min(1.38,start.width/box.width))
+   el.animate([{transform:`translate(${x}px,${y}px) scale(${size})`,opacity:.7},{transform:'none',opacity:1}],timing)
+   moved.add(el)
+ }
+ for(const el of $$('.board .groups .node,.board .morelabs')){
+   if(moved.has(el))continue
    const leaf=el.closest('.leaves')
    el.animate([{opacity:0,transform:'translateX(-32px) scale(.94)'},{opacity:1,transform:'none'}],
     {...timing,delay:leaf?225+Math.min(5,[...leaf.children].indexOf(el))*42:95,fill:'backwards'})
- })
- board.querySelectorAll('.wires path').forEach(path=>{
+ }
+ for(const path of $$('.wires path')){
    const n=path.getTotalLength()
    path.animate([{strokeDasharray:n,strokeDashoffset:n},{strokeDasharray:n,strokeDashoffset:0}],{...timing,delay:145,fill:'backwards'})
- })
+ }
 }
 function explore(){
  $('#app').innerHTML=`<aside><div class="sidetitle">Universities <span>41</span>${bt('fold',icon('close'),'Close sidebar','mobile')}</div><div class="sidetools"><label class="finder">${icon('search',17)}<input id="sch" placeholder="Find a university" aria-label="Find a university" value="${esc(sidebar)}"></label>${bt('filter',icon('filter'),'Filter and sort','sq '+(tier||topic||sortAlpha?'tinted':''))}</div>
@@ -243,8 +254,13 @@ function download(name,data,type){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 function exportCSV(){
- let records=view==='routes'?[['University','Program','Prior date','Verified deadline','Mentoring','Steps','Notes','Sources'],...rp().map(p=>[p.school,p.program,p.date,get(p.id).deadline,p.style,p.process,get(p.id).notes,p.sources.split(' ').map(k=>src[k].url).join(' | ')])]:[['University','PI','Lab','Area','Pathways','Research','Question','Contact','Mentoring','Status','Follow-up','Notes','Saved','Sources'],...filtered().map(l=>[P[l.id].school,l.pi,l.lab,areas[l.field],pathFor(l).map(p=>p.program).join(' | '),l.aim,l.ask,l.mail,l.flag,status(l),get(l.key).follow,get(l.key).notes,get(l.key).saved,l.sources.split(' ').map(k=>src[k].url).join(' | ')])]
- download('Cardio-Atlas-'+view+'.csv','\uFEFF'+records.map(row=>row.map(v=>'"'+String(v??'').replace(/^([=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv')
+ const stats=l=>{
+   const people=faculty.groups[l.key]||[]
+   const column=fn=>people.map(p=>people.length>1?p.name+' '+fn(p):fn(p)).join(' | ')
+   return [column(p=>p.h),column(p=>p.citations),column(p=>p.works),column(p=>p.i10),column(p=>'https://openalex.org/'+p.author),people.length?faculty.retrieved:'']
+ }
+ let records=view==='routes'?[['University','Program','Prior date','Verified deadline','Mentoring','Steps','Notes','Sources'],...rp().map(p=>[p.school,p.program,p.date,get(p.id).deadline,p.style,p.process,get(p.id).notes,p.sources.split(' ').map(k=>src[k].url).join(' | ')])]:[['University','PI','Lab','h-index','Citations','Works','i10-index','OpenAlex','Retrieved','Area','Pathways','Research','Question','Contact','Mentoring','Status','Follow-up','Notes','Saved','Sources'],...filtered().map(l=>[P[l.id].school,l.pi,l.lab,...stats(l),areas[l.field],pathFor(l).map(p=>p.program).join(' | '),l.aim,l.ask,l.mail,l.flag,status(l),get(l.key).follow,get(l.key).notes,get(l.key).saved,l.sources.split(' ').map(k=>src[k].url).join(' | ')])]
+ download('cardiomatskoOS-'+view+'.csv','\uFEFF'+records.map(row=>row.map(v=>'"'+String(v??'').replace(/^([=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv')
 }
 function account(){panel('Workspace','<h2>Fall 2028</h2><p>41 university settings · 57 pathways · 108 groups</p><p>Bookmarks, progress, dates and outreach notes are saved only in this browser. Export a backup to move them between devices.</p>'+bt('backup','Download backup','','btn primary')+'<label class="field">Restore from backup<input type="file" id="restore" accept=".json"></label><p>Restoring merges records and replaces matching entries. Save a backup first.</p>')}
 document.addEventListener('input',e=>{let el=e.target,{key,prop}=el.dataset;if(!key)return;set(key,{[prop]:el.type==='checkbox'?el.checked:el.value});rows()})
@@ -292,7 +308,7 @@ document.addEventListener('click',e=>{
  case 'save':set(x,{saved:!get(x).saved});$$('[data-a="save:'+x+'"]').forEach(b=>{b.classList.toggle('chosen',!!get(x).saved);b.title=get(x).saved?'Remove from saved':'Save';b.setAttribute('aria-label',b.title)});rows();toast(get(x).saved?'Added to saved':'Removed from saved');break
  case 'close':closeAll();break
  case 'copy':navigator.clipboard.writeText($('.draft').value).then(()=>toast('Draft copied')).catch(()=>$('.draft').select());break
- case 'backup':download('Cardio-Atlas-backup.json',JSON.stringify({app:'cardio-atlas',records:prefs}),'application/json');break
+ case 'backup':download('cardiomatskoOS-backup.json',JSON.stringify({app:'cardio-atlas',records:prefs}),'application/json');break
  case 'export':exportCSV();break
  }
 })

@@ -219,7 +219,7 @@ input,textarea,select{font-size:1rem}
 #land,#markers{position:absolute;inset:0;pointer-events:none;overflow:visible}
 #land{width:975px;height:620px;transform-origin:0 0}
 #land path{fill:#fafcfd;stroke:#becfde;vector-effect:non-scaling-stroke;stroke-width:1.25px;stroke-linejoin:round}
-#land text{fill:#93a7b9;text-anchor:middle;dominant-baseline:central;font-size:11px;letter-spacing:.08em;font-weight:600}
+#land text{fill:#93a7b9;text-anchor:middle;dominant-baseline:central;font-size:var(--state-size,11px);letter-spacing:.08em;font-weight:600}
 .pin{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:white;box-shadow:0 3px 9px #1b386335,0 0 0 1px #96b1cf;border:2px solid white;pointer-events:auto}
 .pin .logos{width:27px;height:25px}
 .pin b{position:absolute;top:-8px;right:-8px;min-width:20px;padding:1px 4px;border-radius:14px;background:var(--blue);color:white;font-size:.72rem;border:1.5px solid white}

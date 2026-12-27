@@ -1,13 +1,22 @@
-# Cardio Atlas
+# cardiomatskoOS
 
-A navigable research map for cardiovascular engineering PhD programs. Explore university trees, compare degree routes, and open individual research groups.
+A geographic directory of PhD pathways for cardiovascular engineering and related fields. Choose a university on the map, then open a degree pathway to explore its admissions steps and faculty. The smaller branches let you switch pathways or return to the university.
 
 ## Running locally
 
-Serve the static directory over HTTP with `python3 -m http.server 8080 --directory dist`, then open http://localhost:8080.
+Run `python3 -m http.server 8081 --bind 127.0.0.1 --directory dist` and open [the university map](http://127.0.0.1:8081/). The app is static and requires no build step. Run `node verify.mjs` after changing the directory, portraits or map.
 
-## Scope
+## Coverage
 
-The directory includes 108 research groups, 57 routes and 41 university settings. Dates are planning references from earlier cycles. A proposed pathway is not confirmation of a funded opening or supervisor eligibility.
+- The directory has 41 university settings, 57 pathways and 108 research groups. Joint programs use a single representative campus marker. Markers with counts open lists of nearby universities.
+- Some entries cover transferable engineering methods. Confirm the availability of a cardiovascular project, a supervisor and funding. Application dates are planning references from earlier cycles.
+- Each of the 108 named researchers has a portrait and a dated [OpenAlex](https://openalex.org/) author snapshot. Each profile links to its portrait source and author record. Metrics are author-level counts from the linked record and may differ across databases. The Michigan INSIGHT-CPR project lists two people separately. The [Porterfield laboratory](https://medschool.cuanschutz.edu/bioengineering/research/the-porterfield-laboratory-for-cardiac-electrophysiology-innovation) is a group-only listing.
+- Some labels identify a project, research center or research focus. Previous labels remain searchable. The data does not establish current availability or advising eligibility.
 
-Personal notes, application progress and saved groups stay in the browser. Do not commit exported planning files.
+## Data and privacy
+
+`dist/data.json` holds labs, programs and source links. Stable lab keys connect the directory to `dist/profiles.json` and to personal records. Portrait thumbnails are stored under `dist/portraits` by author ID. The profile source links identify the original publishers.
+
+`dist/geo.json` contains campus points and state outlines projected with D3 geoAlbers at scale 1300 and translation [487.5, 305]. The outlines use the [US Atlas](https://github.com/topojson/us-atlas) distribution of Census Bureau boundaries. Its license is included in `dist/us-atlas-LICENSE.txt`.
+
+Personal notes, application progress and saved groups stay in the browser. The original storage and backup identifiers are preserved. Export a backup before switching browsers or addresses. Keep exported planning files out of version control.

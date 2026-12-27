@@ -52,6 +52,7 @@ function home(){
   function paint(){
     pop.hidden=true
     $('#land').style.transform=`translate(${x}px,${y}px) scale(${z})`
+    $('#land').style.setProperty('--state-size',Math.min(14,12/z)+'px')
     const size=vp.clientWidth<600?34:44
     groups=shown.map(s=>({items:[s],cx:geo.points[s.id][0]*z,cy:geo.points[s.id][1]*z}))
     // Merge the nearest pair until every button has its own hit area.
@@ -67,7 +68,7 @@ function home(){
     }
     pins.innerHTML=groups.map(({items,cx,cy},i)=>{
       const many=items.length>1, title=items.map(s=>s.school).join(', ')
-      return `<button class="pin" style="left:${x+cx}px;top:${y+cy}px" data-a="${many?'near:'+i:'uni:'+items[0].id}" data-schools="${items.map(s=>s.id).join(' ')}" aria-label="${esc(title)}">${logos(items[0])}${many?'<b>'+items.length+'</b>':''}<span class="tip">${esc(title)}</span></button>`
+      return `<button class="pin" style="left:${x+cx}px;top:${y+cy}px" data-a="${many?'near:'+i:'uni:'+items[0].id}" data-schools="${items.map(s=>s.id).join(' ')}" aria-label="${esc(title)}">${logos(items[0])}${many?'<b>'+items.length+'</b>':''}<span class="tip" style="margin-left:${2*(Math.max(102,Math.min(x+cx,vp.clientWidth-102))-x-cx)}px">${esc(title)}</span></button>`
     }).join('')
   }
   function zoomBy(dir,u=vp.clientWidth/2,v=vp.clientHeight/2){
@@ -96,6 +97,7 @@ function home(){
   }
   $('.home').onclick=e=>{
     const el=e.target.closest('[data-a]'),[action,arg]=(el?.dataset.a||'').split(':')
+    if(!pop.contains(e.target))pop.hidden=true
     if(action==='region'){region=arg;filter()}
     if(action==='clearHome'){homeQuery=topic=tier=region='';draw()}
     if(action==='geo')zoomBy(+arg)
