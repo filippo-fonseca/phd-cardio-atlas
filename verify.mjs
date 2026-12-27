@@ -11,7 +11,7 @@ for(const path of ['index.html','style.css','mark.svg'])assert(read(path).length
 assert.equal(new Set(labs.map(l=>l.key)).size,108)
 assert.equal(new Set(schools.map(s=>s.id)).size,41)
 assert.equal(routes.length,57)
-assert.equal(Object.keys(sources).length,295)
+assert.equal(Object.keys(sources).length,330)
 for(const s of schools){
  assert(routes.some(p=>p.school===s.school),s.school)
  assert(s.logos.length&&s.logos.every(logo=>logo.src.startsWith('data:image/')),s.school)
@@ -29,7 +29,7 @@ for(const r of [...routes,...labs])for(const k of r.sources.split(' ')){
  assert(['https:','http:'].includes(new URL(sources[k].url).protocol),k)
 }
 assert.deepEqual([43,1,10].map(i=>labs[i-1].pi),['Xuanhe Zhao','Ellen Roche','Giovanni Traverso'])
-console.log('Verified 41 university settings, 57 program routes, 108 labs and 295 source records.')
+console.log('Verified 41 university settings, 57 program routes, 108 labs and 330 source records.')
 
 const {groups,retrieved}=JSON.parse(read('profiles.json'))
 assert(Number.isFinite(Date.parse(retrieved)))

@@ -29,7 +29,7 @@ const links=v=>v.split(' ').map(k=>src[k]).map(s=>`<a class="ref" href="${esc(s.
 const mark=k=>bt('save:'+k,icon('saved',18),get(k).saved?'Remove from saved':'Save','save '+(get(k).saved?'chosen':''))
 const label=(name,value)=>'<div class="pair"><small>'+name+'</small><strong>'+esc(value)+'</strong></div>'
 const fitLab=l=>(!tier||tier===l.tier)&&(!topic||topic===l.field)
-function result(l,q){return match(q,l.pi,l.lab,P[l.id].school,l.ask,l.aim,areas[l.field],l.mail,get(l.key).notes)}
+function result(l,q){return match(q,l.pi,l.lab,l.focus||"",P[l.id].school,l.ask,l.aim,areas[l.field],l.mail,get(l.key).notes)}
 function pathFor(l){return [P[l.id],...(labs(P.MIT).includes(l)?[P.MIT]:[])]}
 function portrait(person){
  return `<img class="portrait" src="portraits/${person.author}.webp" alt="${esc(person.name)}">`
@@ -188,7 +188,7 @@ function route(id,tab=0){
  const x=paths(s).filter(q=>q.id!==id)
  panel('Application pathway',`<div class="titleline">${logos(s)}${esc(s.school)}${mark(p.id)}</div><h2>${esc(p.program)}</h2>
  ${tabs(['Application','Labs ('+ll.length+')'],tab,'program:'+p.id+':')}
- ${tab==0?apply(p):'<div class="branchlist">'+ll.map(l=>pick(l,id)).join('')+'</div>'+(id==='MIT'?'<p>These groups also appear under HST. Confirm availability through MechE separately.</p>':'')+(x.length?'<h3>Other pathways</h3>'+x.map(pitem).join(''):'')}`,view==='explore'?'uniInfo':'')
+ ${tab==0?apply(p):'<div class="branchlist">'+ll.map(l=>pick(l,id)).join('')+'</div>'+(id==='MIT'?'<p>These groups also appear under HST. Confirm availability through MechE separately.</p>':'')+(x.length?'<h3>Other pathways</h3>'+x.map(pitem).join(''):'')}`,view==='explore'&&s===school?(focusPath?'close':'uniInfo'):'')
 }
 const notes=(key,name)=>'<label class="field">'+name+'<textarea data-key="'+key+'" data-prop="notes" rows="4" placeholder="Notes, papers and next steps…">'+esc(get(key).notes)+'</textarea></label>'
 function lab(key,id,tab=0){
@@ -204,7 +204,7 @@ function lab(key,id,tab=0){
 }
 function search(){
  const m=$('#search')
- m.innerHTML='<div class="searchtop">'+icon('search',21)+'<input id="q" placeholder="'+'Find a university, program, lab or PI'+'" aria-label="Search directory">'+bt('close',icon('close'),'Close','sq plain')+'</div><div id="results"></div>'
+ m.innerHTML='<div class="searchtop">'+icon('search',21)+'<input id="q" placeholder="Find a university, program, lab or PI" aria-label="Search directory">'+bt('close',icon('close'),'Close','sq plain')+'</div><div id="results"></div>'
  m.showModal();let q=$('#q');q.focus()
  function results(){
  let f=q.value,unis=S.filter(s=>match(f,s.name,s.school,s.city,s.id)),rs=A.filter(p=>match(f,p.program,p.school,p.id)),ls=L.filter(l=>result(l,f))
@@ -276,7 +276,17 @@ document.addEventListener('click',e=>{
  case 'filter':filters();break
  case 'applyfilter':topic=$('#area').value;tier=$('#tier').value;sortAlpha=$('#alpha').checked;closeAll();go('explore',(S.filter(s=>allLabs(s).some(fitLab)).find(s=>s===school)||S.find(s=>allLabs(s).some(fitLab))||school).id);break
  case 'reset':tier='';topic='';sidebar='';sortAlpha=false;closeAll();draw();break
- case 'expand':if(expanded.has(x))expanded.delete(x);else expanded.add(x);renderMap();break
+ case 'expand':{
+   const unfold=!expanded.has(x)
+   if(unfold)expanded.add(x);else expanded.delete(x)
+   renderMap()
+   const toggle=$('[data-a="expand:'+x+'"]')
+   if(unfold&&toggle&&$('.map:not(.vertical)')){
+     const bottom=toggle.getBoundingClientRect().bottom-$('#map').getBoundingClientRect().bottom
+     if(bottom>-35){dy-=bottom+35;position()}
+   }
+   break
+ }
  case 'zoom':zoom(+x);break
  case 'fit':fit();break
  case 'save':set(x,{saved:!get(x).saved});$$('[data-a="save:'+x+'"]').forEach(b=>{b.classList.toggle('chosen',!!get(x).saved);b.title=get(x).saved?'Remove from saved':'Save';b.setAttribute('aria-label',b.title)});rows();toast(get(x).saved?'Added to saved':'Removed from saved');break
