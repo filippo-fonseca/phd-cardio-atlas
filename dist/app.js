@@ -1,0 +1,242 @@
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]))
+const statuses=['To research','Verify route','Wait for review','Ready to contact','Contacted','Follow up','Meeting','Applying','Submitted','Pass']
+const areas={Pumps:'Pumps & valves',Implants:'Bioelectronics',Wearables:'Wearable sensors',Signals:'Signals & control',Imaging:'Imaging & ultrasound',Delivery:'Therapeutic delivery',Chemistry:'Biochemical sensing',Robotics:'Medical robotics',Models:'Tissue & models'}
+const titles={explore:'Explore',routes:'Pathways',saved:'Saved',outreach:'Outreach',guide:'Guide'}
+const tags={A:'First look',B:'Strong alternative',C:'Related expertise'}
+const short={HST:'HST / MEMP',MIT:'Mechanical Engineering',HVD:'Bioengineering',GTE:'Electrical & Computer Engineering',CU:'Biomedical Engineering',CB:'Biomedical Engineering',CE:'Electrical Engineering',CW:'Biomedical Engineering',SD:'NanoEngineering',BK:'EECS'}
+const orgs=['mit','northwestern','gatech','stanford','cornell','columbia','jhu','utexas','bu','rice','washington','rochester','harvard','caltech','ucla','usc','umich','pitt','uci','umn']
+let S,L,P,src,A,school,view,mode='tree',since=0,active=null,scale=1,dx=0,dy=0,collapsed=false,expanded=new Set(),focusPath=null,topic='',tier='',sidebar='',sortAlpha=false,routeQuery='',outQuery='',outState='',g
+let prefs={},settings=window.workspace||{},db='cardio-atlas-2028-v1'
+try{prefs=JSON.parse(localStorage.getItem(db))||{}}catch{}
+const get=k=>prefs[k]||{}, status=l=>get(l.key).status||(l.id==='HST'?'Wait for review':'To research')
+function set(k,it){prefs[k]={...get(k),...it};try{localStorage.setItem(db,JSON.stringify(prefs))}catch{toast('Storage unavailable. Export a backup before leaving.')}}
+function toast(m){$('#toast').textContent=m;$('#toast').classList.add('on');clearTimeout(since);since=setTimeout(()=>$('#toast').classList.remove('on'),2400)}
+const bt=(a,b,t='',c='')=>`<button data-a="${esc(a)}" class="${c}" ${t?'title="'+esc(t)+'" aria-label="'+esc(t)+'"':''}>${b}</button>`
+const op=(v,s)=>Object.entries(v).map(([k,t])=>`<option value="${esc(k)}" ${s===k?'selected':''}>${esc(t)}</option>`).join('')
+const count=(n,b)=>n+' '+b+(n==1?'':'s')
+const fld=l=>'<span class="tile '+l.field+'">'+icon(l.field,20)+'</span>'
+const logos=s=>'<span class="logos">'+s.logos.map(o=>'<img alt="" src="'+o.src+'">').join('')+'</span>'
+const image=s=>'<img class="photo" alt="'+esc(s.school)+' campus" src="'+(settings.guide?'campuses/'+s.id+'.webp':esc(s.photo))+'" referrerpolicy="no-referrer">'
+document.addEventListener('error',ev=>{let img=ev.target;if(img.tagName!='IMG')return;if(img.dataset.remote){img.src=img.dataset.remote;delete img.dataset.remote}else if(img.classList.contains('photo'))img.replaceWith(Object.assign(document.createElement('div'),{className:'photo'}));else img.style.visibility='hidden'},true)
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+const match=(q,...args)=>norm(q).trim().split(/\s+/).every(w=>norm(args.join(' ')).includes(w))
+const pathName=p=>short[p.id]||p.program
+const labs=p=>p.id==='MIT'?[43,1,10].map(i=>L[i-1]):L.filter(l=>l.id===p.id)
+const paths=s=>A.filter(p=>s.school===p.school)
+const allLabs=s=>L.filter(l=>P[l.id].school===s.school)
+const owner=p=>S.find(s=>s.school===p.school)
+const links=v=>v.split(' ').map(k=>src[k]).map(s=>`<a class="ref" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)} <small>${esc(new URL(s.url).hostname)}</small></a>`).join('')
+const mark=k=>bt('save:'+k,icon('saved',18),get(k).saved?'Remove from saved':'Save','save '+(get(k).saved?'chosen':''))
+const label=(name,value)=>'<div class="pair"><small>'+name+'</small><strong>'+esc(value)+'</strong></div>'
+const fitLab=l=>(!tier||tier===l.tier)&&(!topic||topic===l.field)
+function result(l,q){return match(q,l.pi,l.lab,P[l.id].school,l.ask,l.aim,areas[l.field],l.mail,get(l.key).notes)}
+function pathFor(l){return [P[l.id],...(labs(P.MIT).includes(l)?[P.MIT]:[])]}
+function pick(l,p=l.id,tree=false){return `<div class="labcard card ${tree?'node':''}">${bt('lab:'+l.key+':'+p,fld(l)+'<span class="name"><strong>'+esc(l.pi)+'</strong><small>'+esc(tree?areas[l.field]:P[l.id].school+' · '+areas[l.field])+'</small></span>','','fill')}${mark(l.key)}</div>`}
+function pitem(p){return `<div class="card row">${bt('route:'+p.id,logos(owner(p))+'<span class="name"><strong>'+esc(p.school)+'</strong><small>'+esc(p.program)+'</small></span><span class="due">'+esc(p.date)+'</span>'+icon('more',16),'','fill')}${mark(p.id)}</div>`}
+function go(v,id){let hash='#'+v+'/'+(id||school.id);if(location.hash===hash)draw();else location.hash=hash}
+function draw(){
+ const [section,id,fid]=location.hash.slice(1).split('/');view=titles[section]?section:'explore';school=S.find(s=>s.id===id)||school||S[0];focusPath=paths(school).find(q=>q.id===fid);closeAll()
+ $('#nav').innerHTML=Object.entries(titles).map(([v,n])=>bt('go:'+v,icon(v,18)+'<span>'+n+'</span>',n,v===view?'selected':'')).join('')
+ $('#app').className=view; $('#app').scrollTop=0
+ if(view==='explore')explore();else if(view==='guide')guide();else directoryPage()
+}
+function explore(){
+ $('#app').innerHTML=`<aside><div class="sidetitle">Universities <span>41</span>${bt('fold',icon('close'),'Close sidebar','mobile')}</div><div class="sidetools"><label class="finder">${icon('search',17)}<input id="sch" placeholder="Find a university" aria-label="Find a university" value="${esc(sidebar)}"></label>${bt('filter',icon('filter'),'Filter and sort','sq '+(tier||topic||sortAlpha?'tinted':''))}</div>
+ <div id="schools"></div><div class="sidefoot">${icon('calendar')}<div>Fall 2028<small>Application cycle</small></div></div></aside>
+ <section id="workspace"><div class="toolbar">${bt('fold',icon('fold',19),'Toggle universities','sq plain')}<div class="crumb">${bt('all','Universities','Open all universities')} ${icon('more',14)} ${focusPath?bt('uni:'+school.id,esc(school.school),'Return to university','parent')+icon('more',14)+'<b>'+esc(pathName(focusPath))+'</b>':'<b>'+esc(school.school)+'</b>'}</div>
+ <div class="modes">${bt('mode:tree',icon('explore',16)+'<span>Tree</span>','Tree view',mode==='tree'?'on':'')}${bt('mode:list',icon('list',16)+'<span>List</span>','List view',mode==='list'?'on':'')}</div></div><div id="view"></div></section>`
+ $('#app').classList.toggle('folded',collapsed);schools();let v=$('#schools .active');if(v)v.scrollIntoView({block:'nearest'});$('#sch').oninput=e=>{sidebar=e.target.value;schools()};renderMap()
+}
+function schools(){
+ const list=S.filter(s=>match(sidebar,s.school,s.city,s.name,s.id)&&allLabs(s).some(fitLab))
+ if(sortAlpha)list.sort((a,b)=>a.school.localeCompare(b.school))
+ $('#schools').innerHTML=(topic||tier?bt('reset','Clear filters '+icon('close',15),'','clear'):'')+(list.map(s=>bt('uni:'+s.id,logos(s)+'<span>'+esc(s.school)+'</span><span class="number">'+allLabs(s).filter(fitLab).length+'</span>','',s===school?'school active':'school')).join('')||'<p class="empty">No matching universities.</p>')
+}
+function renderMap(){
+ let box=$('#view');if(!box)return
+ let pp=(focusPath?[focusPath]:paths(school)).map(p=>({p,ll:labs(p).filter(fitLab)})).filter(b=>b.ll.length)
+ if(!pp.length){box.innerHTML='<div class="empty">No labs match here. '+bt('reset','Clear filters','','text')+'</div>';return}
+ const n=focusPath?pp[0].ll.length:allLabs(school).filter(fitLab).length
+ let root=`<div class="card root node">${bt(focusPath?'uni:'+school.id:'uniInfo',image(school)+'<div class="rootbody">'+logos(school)+'<strong>'+esc(focusPath?pathName(focusPath):school.name)+'</strong><small>'+(focusPath?icon('school',14)+esc(school.school):icon('pin',14)+esc(school.city))+'</small><div class="rootstats">'+(focusPath?'All university pathways':count(pp.length,'pathway')+'<i></i>'+count(n,'lab'))+'</div></div>',focusPath?'Return to university':'University overview','rootbutton')}${mark(focusPath?focusPath.id:'uni-'+school.id)}</div>`
+ let mobile=box.clientWidth<740
+ if(mode==='list'){box.innerHTML='<section class="listview"><h1>'+esc(school.name)+'</h1>'+pp.map(({p,ll})=>'<div class="section">'+pitem(p)+ll.map(l=>pick(l,p.id)).join('')+'</div>').join('')+'</section>';return}
+ let groups=pp.map(({p,ll},i)=>{
+ const limit=pp.length>2?3:4, size=expanded.has(p.id)?ll.length:Math.min(limit,ll.length)
+ const linked=ll.slice(0,size).map(l=>pick(l,p.id,true))
+ if(ll.length>limit)linked.push(bt('expand:'+p.id,icon(size===ll.length?'minus':'plus',15)+(size===ll.length?'Show fewer labs':count(ll.length-size,'more lab')),'','morelabs'))
+ let txt=p.id==='MIT'?'SM first, then PhD':p.id==='HST'?'Medical Engineering and Medical Physics':p.id==='GT'?'Joint PhD with Emory':p.style
+ if(focusPath){
+ const group=(i,cap,title,info,footer,children)=>'<div class="branch b'+i+'">'+bt('program:'+p.id+':'+i,'<div class="routecap">'+icon(i?'lab':'cap')+cap+'</div><strong>'+title+'</strong><small>'+esc(info)+'</small><div class="rf">'+footer+icon('more',15)+'</div>','','node card route')+'<div class="leaves">'+children+'</div></div>'
+ const steps=[['routes','How to apply',p.style,''],['guide','Official sources',count(p.sources.split(' ').length,'reference'),'sources'],['calendar','Checklist & dates',get(p.id).deadline||'Prior cycle / target · '+p.date,'checklist']]
+ return group(0,'Admissions','Application',p.program,'View instructions',steps.map(([ico,title,info,dest])=>bt('step:'+p.id+':'+dest,'<span class="tile">'+icon(ico,20)+'</span><span class="name"><strong>'+title+'</strong><small>'+esc(info)+'</small></span>','','labcard node card fill')).join(''))+group(1,'Research','Labs & faculty',p.id==='MIT'?'Confirm SM supervision separately':'Explore projects and advisor fit',count(ll.length,'lab'),linked.join(''))
+ }
+ let r=bt('focus:'+p.id,'<div class="routecap">'+icon('cap',18)+(p.id==='MIT'?'SM / PhD':p.id==='CB'||p.id==='CE'?'MS / PhD':'PhD')+'</div><strong>'+esc(pathName(p))+'</strong><small>'+esc(txt)+'</small><div class="rf">'+count(ll.length,p.id==='MIT'?'shared lab':'lab')+icon('more',15)+'</div>','','node card route')
+ return '<div class="branch b'+i+'">'+r+'<div class="leaves">'+linked.join('')+'</div></div>'
+ }).join('')
+ box.innerHTML=`<div class="map ${mobile?'vertical':''}" id="map"><div class="board"><svg class="wires" aria-hidden="true"></svg>${root}<div class="groups">${groups}</div></div></div>
+ <div class="controls">${bt('zoom:-1',icon('minus'),'Zoom out')}${bt('fit','100%','Fit tree','zoomval')}${bt('zoom:1',icon('plus'),'Zoom in')}<i></i>${bt('fit',icon('fit',17),'Fit to view')}</div><div class="legend">${icon('info',15)} Select a node to explore</div>`
+ const map=$('#map'),board=$('.board')
+ if(!mobile)board.style.setProperty('--gap',Math.max(52,Math.min(190,(box.clientWidth-756)/2))+'px')
+ function wires(){
+ const svg=$('.wires');svg.innerHTML='';const bounds=board.getBoundingClientRect()
+ function wire(from,to,color){
+ let a=from.getBoundingClientRect(),b=to.getBoundingClientRect(),x=a.right-bounds.x,y=a.y+a.height/2-bounds.y,u=b.left-bounds.x,v=b.y+b.height/2-bounds.y
+ let curve=`M${x},${y} C${x+(u-x)*.52},${y} ${u-(u-x)*.52},${v} ${u},${v}`
+ svg.innerHTML+=`<path fill="none" stroke="${color}" stroke-width="1.7" d="${curve}"/><circle cx="${x}" cy="${y}" r="3.8" fill="white" stroke="${color}" stroke-width="2"/><circle cx="${u}" cy="${v}" r="3" fill="${color}"/>`
+ }
+ $$('.branch').forEach((b,i)=>{let route=b.querySelector('.route'),c=['#8daefb','#ad97eb','#66bfb3','#ecae7e'][i];wire($('.root'),route,c);[...b.querySelector('.leaves').children].forEach(l=>wire(route,l,c))})
+ }
+ if(mobile)return
+ wires();g={map,board};fit()
+ let start=null
+ map.onpointerdown=ev=>{if(ev.target.closest('button')||ev.button!==0)return;start=[ev.clientX-dx,ev.clientY-dy];map.setPointerCapture(ev.pointerId);map.classList.add('moving')}
+ map.onpointermove=ev=>{if(!start)return;dx=ev.clientX-start[0];dy=ev.clientY-start[1];position()}
+ map.onpointerup=map.onpointercancel=()=>{start=null;map.classList.remove('moving')}
+ map.onwheel=ev=>{ev.preventDefault();if(ev.ctrlKey||ev.metaKey)zoom(-Math.sign(ev.deltaY),ev.clientX-map.getBoundingClientRect().left,ev.clientY-map.getBoundingClientRect().top);else{dy-=ev.deltaY;dx-=ev.deltaX;position()}}
+}
+function position(){
+ const {map,board}=g
+ dx=Math.min(map.clientWidth-110,Math.max(110-board.offsetWidth*scale,dx))
+ dy=Math.min(map.clientHeight-90,Math.max(90-board.offsetHeight*scale,dy))
+ board.style.transform='translate('+dx+'px,'+dy+'px) scale('+scale+')';$('.zoomval').textContent=Math.round(scale*100)+'%'
+}
+function fit(){
+ const {map,board}=g;scale=Math.max(.76,Math.min(1.12,(map.clientWidth-65)/board.offsetWidth,(map.clientHeight-96)/board.offsetHeight))
+ dx=(map.clientWidth-board.offsetWidth*scale)/2;dy=Math.max(26,(map.clientHeight-board.offsetHeight*scale)/2-12);position()
+}
+function zoom(dir,x=g.map.clientWidth/2,y=g.map.clientHeight/2){
+ let old=scale;scale=Math.min(1.85,Math.max(.4,scale+dir*.1));dx=x-(x-dx)*scale/old;dy=y-(y-dy)*scale/old;position()
+}
+function closeAll(){for(let d of $$('dialog'))d.close();active=null}
+function panel(title,body,back=''){
+ const d=$('#drawer');d.innerHTML='<div class="dtop">'+(back?bt(back,icon('back'),'Previous level','sq plain'):'')+'<b>'+esc(title)+'</b>'+bt('close',icon('close',21),'Close','sq plain')+'</div><div class="detail">'+body+'</div>'
+ if(!d.open)d.showModal();d.scrollTop=0
+}
+const tabs=(names,current,action)=>'<div class="tabs">'+names.map((n,i)=>bt(action+i,n,'',current==i?'sel':'')).join('')+'</div>'
+function overview(){
+ panel('University',image(school)+'<h2>'+esc(school.name)+'</h2><p>'+esc(school.city)+' · '+count(allLabs(school).length,'lab')+'</p><h3>Application pathways</h3>'+paths(school).map(pitem).join('')+'<h3>Labs & faculty</h3>'+allLabs(school).map(l=>pick(l)).join('')+'<h3>Campus imagery</h3>'+[school.photo,...school.logos.map(l=>l.url)].map(u=>'<a class="ref" target="_blank" rel="noopener" href="'+esc(u)+'">'+esc(new URL(u).hostname)+'</a>').join(''))
+}
+function apply(p){
+ const tasks=['Confirm the 2028 deadline and program rules','Check advisor eligibility and funding','Prepare CV and research statement','Confirm letters and transcript requirements','Review test rules and any exemptions','Submit and check the application portal'],key=p.id
+ return `<div class="pairs">${label('Prior cycle / target',p.date)}${label('Mentor selection',p.style)}</div><h3>How to apply</h3><p>${esc(p.process)}</p>
+ ${p.id==='HST'?'<p class="notice">Wait until application review before contacting professors about admission. The previous MEMP instructions recommended 800–1,200 words for the objectives statement, 400–800 for the personal statement and 3–5 letters. GRE and MCAT scores were excluded.</p>':''}
+ ${p.id==='SE'||p.id==='SB'?'<p class="notice">Check the advising department before committing. Stanford generally permits only one graduate application per year.</p>':''}
+ <h3 id="sources">Official instructions</h3>${links(p.sources)}
+ <h3 id="checklist">Fall 2028 checklist</h3><p class="muted">Personal planning tasks. Recheck dates and requirements for your cycle.</p>
+ ${tasks.map((t,i)=>'<label class="task"><input type="checkbox" data-key="'+key+'" data-prop="task'+i+'" '+(get(key)['task'+i]?'checked':'')+'>'+t+'</label>').join('')}
+ <label class="field">Verified deadline<input type="date" value="${esc(get(key).deadline)}" data-key="${key}" data-prop="deadline"></label>${notes(key,'Program notes')}`
+}
+function route(id,tab=0){
+ let p=P[id],s=owner(p),ll=labs(p);active={p:id}
+ const x=paths(s).filter(q=>q.id!==id)
+ panel('Application pathway',`<div class="titleline">${logos(s)}${esc(s.school)}${mark(p.id)}</div><h2>${esc(p.program)}</h2>
+ ${tabs(['Application','Labs ('+ll.length+')'],tab,'program:'+p.id+':')}
+ ${tab==0?apply(p):'<div class="branchlist">'+ll.map(l=>pick(l,id)).join('')+'</div>'+(id==='MIT'?'<p>These groups also appear under HST. Confirm availability through MechE separately.</p>':'')+(x.length?'<h3>Other pathways</h3>'+x.map(pitem).join(''):'')}`,view==='explore'?'uniInfo':'')
+}
+const notes=(key,name)=>'<label class="field">'+name+'<textarea data-key="'+key+'" data-prop="notes" rows="4" placeholder="Notes, papers and next steps…">'+esc(get(key).notes)+'</textarea></label>'
+function lab(key,id,tab=0){
+ let l=L.find(x=>x.key===key),p=P[id]||P[l.id],s=owner(p),t=get(key),pathsList=pathFor(l)
+ active={l:key,p:p.id}
+ let reach=l.id==='HST'?'<p class="notice">HST asks applicants to wait until after review for admissions outreach. Continue any ongoing research communication separately.</p>':l.mail?'<a class="ref" href="mailto:'+esc(l.mail)+'">'+esc(l.mail)+'</a>':'<p>Use the group’s official research page for current contact details.</p>'
+ let draft='Dear '+(l.pi==='Porterfield group'?'Porterfield team':'Professor '+l.pi.split(' and ')[0].split(' ').pop())+',\n\n'+(settings.intro||'I am preparing to apply for doctoral study in fall 2028. I am interested in cardiovascular devices and clinical translation.')+'\n\nI have been reading about your work in '+areas[l.field].toLowerCase()+'. '+(l.ask.includes('?')?l.ask.split('?')[0]:'Are there plans for a follow-up to this project in 2028')+'?\n\nDo you expect to advise new doctoral students in fall 2028, and is '+p.program+' the right pathway for this work?\n\nBest,\n'+(settings.fullName||'[Name]')
+ let body=[
+ '<h3>Research & fit</h3><p>'+esc(l.aim)+'</p><div class="box"><b>Question to explore</b><p>'+esc(l.ask)+'</p></div><h3>Application pathways</h3>'+pathsList.map(pitem).join('')+'<h3>Contact</h3>'+reach+'<h3>Research sources</h3>'+links(l.sources),
+ (pathsList.length>1?'<div class="switch">'+pathsList.map(q=>bt('lab:'+key+':'+q.id+':1',pathName(q),'',p===q?'sel':'')).join('')+'</div>':'')+'<h3>'+esc(p.program)+'</h3>'+apply(p),
+ reach+'<label class="field">Outreach status<select data-key="'+key+'" data-prop="status">'+op(Object.fromEntries(statuses.map(z=>[z,z])),status(l))+'</select></label><label class="field">Follow-up date<input type="date" value="'+esc(t.follow)+'" data-key="'+key+'" data-prop="follow"></label>'+notes(key,'Lab notes')+(l.id==='HST'?'':'<h3>Email draft</h3><p class="muted">Personalize this with a recent paper and verify the recipient. No email is sent from this app.</p><textarea class="draft" rows="10" data-key="'+key+'" data-prop="draft">'+esc(t.draft??draft)+'</textarea>'+bt('copy',icon('copy',16)+'Copy draft','','btn'))][tab]
+ panel('Research group',`<div class="titleline">${logos(s)}${esc(l.pi==='Pierre Dupont'?'Boston Children’s / Harvard':s.school)}${mark(key)}</div><h2>${esc(l.pi)}</h2><p class="sub">${esc(l.lab)}</p><div class="badges"><span>${tags[l.tier]}</span><span>${esc(l.flag)}</span></div>${tabs(['Research','Application','Outreach'],tab,'lab:'+key+':'+p.id+':')}${body}`,'program:'+p.id+':1')
+}
+function search(all=false){
+ const m=$('#search')
+ m.innerHTML='<div class="searchtop">'+icon('search',21)+'<input id="q" placeholder="'+(all?'Find a university':'Find a university, program, lab or PI')+'" aria-label="Search directory">'+bt('close',icon('close'),'Close','sq plain')+'</div><div id="results"></div>'
+ m.showModal();let q=$('#q');q.focus()
+ function results(){
+ let f=q.value,unis=S.filter(s=>match(f,s.name,s.school,s.city,s.id)),rs=A.filter(p=>match(f,p.program,p.school,p.id)),ls=L.filter(l=>result(l,f))
+ $('#results').innerHTML=(unis.length?'<h3>Universities · '+unis.length+'</h3>'+unis.map(s=>bt('uni:'+s.id,logos(s)+esc(s.school)+'<small>'+count(allLabs(s).length,'lab')+'</small>','','res')).join(''):'')+(all?'':(ls.length?'<h3>Labs · '+ls.length+'</h3>'+ls.map(l=>pick(l)).join(''):'')+(rs.length?'<h3>Pathways · '+rs.length+'</h3>'+rs.map(pitem).join(''):''))||'<p class="empty">No matches. Try a broader search.</p>'
+ }
+ q.oninput=results;results()
+}
+function filters(){panel('University filters','<label class="field">Research area<select id="area">'+op({'':'All areas',...areas},topic)+'</select></label><label class="field">Research fit<select id="tier">'+op({'':'All priorities',...tags},tier)+'</select></label><label class="task"><input type="checkbox" id="alpha" '+(sortAlpha?'checked':'')+'> Alphabetical order</label><div class="actions">'+bt('applyfilter','Apply filters','','btn primary')+bt('reset','Reset','','btn')+'</div><p>Fit reflects research interests, not admission chances. Admission through any individual group depends on funding and eligibility.</p>')}
+function directoryPage(){
+ let flag=view==='routes',other=view==='outreach'
+ $('#app').innerHTML=`<section class="page"><h1>${titles[view]}</h1><p>${flag?'57 application routes. Dates are from earlier cycles or are planning targets. Confirm fall 2028 requirements with each department.':other?'Track faculty conversations and next steps. Notes are stored in this browser.':'Your bookmarked universities, programs and labs.'}</p>
+ ${view==='saved'?'':`<div class="tools"><label class="finder">${icon('search')}<input id="query" placeholder="Search ${flag?'pathways':'labs or people'}" value="${esc(flag?routeQuery:outQuery)}"></label>
+ ${other?'<select id="state">'+op({'':'All statuses','Saved':'Saved labs',...Object.fromEntries(statuses.map(z=>[z,z]))},outState)+'</select>':''}
+ ${bt('export', 'Export CSV','','btn')}</div>`}<div id="rows"></div></section>`
+ if($('#query'))$('#query').oninput=e=>{if(flag)routeQuery=e.target.value;else outQuery=e.target.value;rows()}
+ if(other)$('#state').onchange=e=>{outState=e.target.value;rows()};rows()
+}
+const filtered=()=>L.filter(l=>result(l,outQuery)&&(!outState||(outState==='Saved'?get(l.key).saved:status(l)===outState))).sort((a,b)=>(get(a.key).follow||'z').localeCompare(get(b.key).follow||'z'))
+const rp=()=>A.filter(p=>match(routeQuery,p.program,p.id,p.school,p.date,p.style,labs(p).map(l=>l.pi).join(' ')))
+function rows(){
+ if(!$('#rows'))return
+ let content=''
+ if(view==='routes')content=rp().map(p=>'<div class="card tableRow">'+bt('route:'+p.id,logos(owner(p))+'<span class="name"><b>'+esc(p.school)+'</b><small>'+esc(p.program)+'</small></span><span class="info">'+esc(p.style)+'</span><span class="due">'+esc(get(p.id).deadline||p.date)+'</span>','','fill')+mark(p.id)+'</div>').join('')
+ if(view==='outreach')content=filtered().map(l=>'<div class="card tableRow">'+bt('lab:'+l.key+':'+l.id+':2',logos(owner(P[l.id]))+'<span class="name"><b>'+esc(l.pi)+'</b><small>'+esc(P[l.id].school)+'</small></span><span class="info">'+esc(status(l))+'</span><span class="due">'+esc(get(l.key).follow||'')+'</span>','','fill')+mark(l.key)+'</div>').join('')
+ if(view==='saved')content=S.filter(s=>get('uni-'+s.id).saved).map(s=>'<div class="card tableRow">'+bt('uni:'+s.id,logos(s)+esc(s.school),'','fill')+mark('uni-'+s.id)+'</div>').join('')+A.filter(p=>get(p.id).saved).map(pitem).join('')+L.filter(l=>get(l.key).saved).map(l=>pick(l)).join('')
+ $('#rows').innerHTML=content||'<p class="empty">'+(view==='saved'?'Use the bookmark on a university, pathway or lab to save it here.':'No results for these filters.')+'</p>'
+}
+function guide(){
+ const order=['HST','NW','GT','SE','CU','CB','JP','TX','BU','RI','UW','RO']
+ $('#app').innerHTML='<section class="page guidepage"><h1>Application guide</h1><p>Fall 2028 entry · Research compiled December 26, 2026</p>'+(settings.guide?'<a class="btn primary" target="_blank" href="'+settings.guide+'">Open full 42-page guide</a>':'')+
+ '<h2>Where to start</h2><p>MIT brings together cardiac mechanics, surgical robotics and autonomous treatment. Northwestern connects rhythm therapy, device electronics and biochemical sensing. Boston University is especially relevant for soft robots that operate on a beating heart.</p><p>'+esc(settings.goal||'Investigate these 12 program settings first. Confirm each faculty member’s advising route and availability before deciding where to apply.')+'</p>'+order.map(k=>pitem(P[k])).join('')+
+ '<h2>Application timeline</h2>'+[['January–April 2027','Read recent papers from your strongest matches. Record one research question and the experiment you would propose.'],['May–August','Write a short CV and one-page research summary. Ask three mentors to write detailed recommendations.'],['August–October','Recheck eligibility, deadlines and outreach policies. Contact relevant labs where welcome. HST asks you to wait until after application review.'],['November–December','Aim to prepare early applications by November 15. Verify transcripts, recommendations and test exemptions.'],['Early 2028','Compare supervision, funding guarantees, clinical access, summer support and options if you switch labs.']].map(([t,v])=>'<div class="box"><b>'+t+'</b><p>'+v+'</p></div>').join('')+
+ '<h2>What the map covers</h2><p>108 research groups across 41 university settings. The 57 routes include alternative departments and an SM-first path. Joint programs count as one setting. Shared labs can appear more than once. Priorities are recommendations. Clinical teams may need a co-advisor. Historical projects do not guarantee new positions.</p></section>'
+}
+function download(name,data,type){
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+function exportCSV(){
+ let records=view==='routes'?[['University','Program','Prior date','Verified deadline','Mentoring','Steps','Notes','Sources'],...rp().map(p=>[p.school,p.program,p.date,get(p.id).deadline,p.style,p.process,get(p.id).notes,p.sources.split(' ').map(k=>src[k].url).join(' | ')])]:[['University','PI','Lab','Area','Pathways','Research','Question','Contact','Mentoring','Status','Follow-up','Notes','Saved','Sources'],...filtered().map(l=>[P[l.id].school,l.pi,l.lab,areas[l.field],pathFor(l).map(p=>p.program).join(' | '),l.aim,l.ask,l.mail,l.flag,status(l),get(l.key).follow,get(l.key).notes,get(l.key).saved,l.sources.split(' ').map(k=>src[k].url).join(' | ')])]
+ download('Cardio-Atlas-'+view+'.csv','\uFEFF'+records.map(row=>row.map(v=>'"'+String(v??'').replace(/^([=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv')
+}
+function account(){panel('Workspace','<h2>Fall 2028</h2><p>41 university settings · 57 pathways · 108 groups</p><p>Bookmarks, progress, dates and outreach notes are saved only in this browser. Export a backup to move them between devices.</p>'+bt('backup','Download backup','','btn primary')+'<label class="field">Restore from backup<input type="file" id="restore" accept=".json"></label><p>Restoring merges records and replaces matching entries. Save a backup first.</p>')}
+document.addEventListener('input',e=>{let el=e.target,{key,prop}=el.dataset;if(!key)return;set(key,{[prop]:el.type==='checkbox'?el.checked:el.value});rows()})
+document.addEventListener('change',async e=>{
+ if(e.target.id!=='restore'||!e.target.files.length)return
+ try{let d=JSON.parse(await e.target.files[0].text());if(d.app!=='cardio-atlas'||!d.records)throw Error()
+ for(let k of [...L.map(x=>x.key),...A.map(x=>x.id),...S.map(s=>'uni-'+s.id)])if(d.records[k])set(k,d.records[k])
+ draw();toast('Backup restored')}catch{toast('Could not read this backup.')}
+})
+document.addEventListener('click',e=>{
+ let el=e.target.closest('[data-a]');if(!el)return
+ let [cmd,x,y,z]=el.dataset.a.split(':')
+ if(cmd!=='save')$('#search').close()
+ switch(cmd){
+ case 'go':go(x);break
+ case 'mode':mode=x;explore();break
+ case 'fold':if(innerWidth<=900)$('#app').classList.toggle('reveal');else{collapsed=!collapsed;explore()}break
+ case 'uni':if(!allLabs(S.find(s=>s.id===x)).some(fitLab)){tier='';topic=''}sidebar='';go('explore',x);break
+ case 'all':search(true);break
+ case 'uniInfo':overview();break
+ case 'focus':go('explore',school.id+'/'+x);break
+ case 'step':route(x);if(y)$('#'+y).scrollIntoView({block:'start'});break
+ case 'route':route(x);break
+ case 'program':route(x,+y);break
+ case 'lab':lab(x,y,Number(z||0));break
+ case 'filter':filters();break
+ case 'applyfilter':topic=$('#area').value;tier=$('#tier').value;sortAlpha=$('#alpha').checked;closeAll();go('explore',(S.filter(s=>allLabs(s).some(fitLab)).find(s=>s===school)||S.find(s=>allLabs(s).some(fitLab))||school).id);break
+ case 'reset':tier='';topic='';sidebar='';sortAlpha=false;closeAll();explore();break
+ case 'expand':if(expanded.has(x))expanded.delete(x);else expanded.add(x);renderMap();break
+ case 'zoom':zoom(+x);break
+ case 'fit':fit();break
+ case 'save':set(x,{saved:!get(x).saved});$$('[data-a="save:'+x+'"]').forEach(b=>{b.classList.toggle('chosen',!!get(x).saved);b.title=get(x).saved?'Remove from saved':'Save';b.setAttribute('aria-label',b.title)});rows();toast(get(x).saved?'Added to saved':'Removed from saved');break
+ case 'close':closeAll();break
+ case 'copy':navigator.clipboard.writeText($('.draft').value).then(()=>toast('Draft copied')).catch(()=>$('.draft').select());break
+ case 'backup':download('Cardio-Atlas-backup.json',JSON.stringify({app:'cardio-atlas',records:prefs}),'application/json');break
+ case 'export':exportCSV();break
+ }
+})
+for(let d of $$('dialog'))d.onclick=e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.x||e.clientY<r.y||e.clientY>r.bottom||e.clientX>r.right)d.close()}}
+window.onkeydown=e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();closeAll();search()}if(e.key==='Escape')$('#app').classList.remove('reveal')}
+window.onhashchange=draw
+let timer;window.onresize=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(view==='explore')renderMap()},100)}
+async function init(){
+ const [data,schoolsData]=await Promise.all(['data','schools'].map(f=>fetch(f+'.json').then(r=>r.json())))
+ L=data.labs;P=data.progs;src=data.sources;A=Object.values(P);S=schoolsData
+ const rank=s=>orgs.includes(s.id)?orgs.indexOf(s.id):99
+ S.sort((a,b)=>rank(a)-rank(b)||(rank(a)===99?a.school.localeCompare(b.school):0))
+ $('#account').textContent=settings.initials||'CA';$('#account').onclick=account
+ $('#find').innerHTML=icon('search',19)+'<span>Search</span><kbd>⌘ K</kbd>';$('#find').onclick=()=>search()
+ draw();document.fonts.ready.then(()=>{if(view==='explore')renderMap()})
+}
+init().catch(e=>{$('#app').innerHTML='<div class="empty">The directory could not load. Please reload this page.</div>';console.error(e)})
