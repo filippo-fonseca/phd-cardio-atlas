@@ -1,0 +1,28 @@
+const shapes={
+explore:'M4 12h5m6-7h-3v14h3m-6-7h3 M2 9h6v6H2z M16 2h6v6h-6z M16 16h6v6h-6z',
+routes:'M5 9v6m0 0c0-6 14 0 14-8 M8 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 19a3 3 0 1 1-6 0 3 3 0 0 1 6 0M22 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+saved:'M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1z',
+outreach:'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM3 6l9 7 9-7',
+guide:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',
+search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15 15l6 6',more:'M9 6l6 6-6 6',down:'M6 9l6 6 6-6',back:'M15 6l-6 6 6 6',close:'M6 6l12 12M6 18L18 6',
+list:'M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1',
+school:'M2 9l10-6 10 6H2ZM5 12v6m5-6v6m4-6v6m5-6v6M2 21h20',
+lab:'M9 3h6M10 3v7L4 20q-.5 1 1 1h14q1.5 0 1-1l-6-10V3M8 14h8',
+cap:'M2 9l10-5 10 5-10 5L2 9ZM6 11v6q6 5 12 0v-6m4-2v7',
+pin:'M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0M14.5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0',
+calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7Q3 5 5 5M3 10h18M8 3v4m8-4v4M7 14h3m4 0h3',
+plus:'M5 12h14M12 5v14',minus:'M5 12h14',fit:'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5',
+fold:'M4 3h16q1 0 1 1v16q0 1-1 1H4q-1 0-1-1V4q0-1 1-1M9 3v18',
+filter:'M3 7h5m4 0h9M3 17h10m4 0h4M12 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+check:'M4 13l5 5L20 6',copy:'M8 8h13v13H8zM4 16H3V3h13v1',
+Imaging:'M3 9q9-10 18 0M6 12q6-7 12 0m-9 3q3-4 6 0m-3 4h.01',
+Implants:'M6 6h12v12H6zM10 10h4v4h-4zM9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3',
+Pumps:'M12 21C-6 9 5-1 12 7 19-1 30 9 12 21ZM5 12h4l2-3 2 6 2-3h4',
+Signals:'M2 12h5l3-9 4 18 3-9h5',
+Wearables:'M7 6h10q2 0 2 2v8q0 2-2 2H7q-2 0-2-2V8q0-2 2-2M8 6l1-4h6l1 4M8 18l1 4h6l1-4M8 12h2l1-2 2 4 1-2h2',
+Delivery:'M4 13l9-9c5-5 12 2 7 7l-9 9c-5 5-12-2-7-7ZM9 8l7 7',
+Robotics:'M4 21h13M7 21v-5l6-5M4 21v-6l6-6M10 9a3 3 0 1 1 5 2M13 6l5-2 3 3-3 3-3-1M20 9l1 5',
+Models:'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M8 5l9 5',
+info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6m0-10h.01'
+}
+function icon(k,n=18){return '<svg aria-hidden="true" width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+(shapes[k]||shapes.lab)+'"/></svg>'}
