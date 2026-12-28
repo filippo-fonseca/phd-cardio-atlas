@@ -1,4 +1,6 @@
 const shapes={
+rankings:'M3 21V11h6v10M9 21V4h6v17m0-6h6v6H3',
+rankTag:'M3 4h9l9 9-8 8-10-10V4Z M8 8a1 1 0 1 0 0 .1Z',
 home:'M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15',
 explore:'M4 12h5m6-7h-3v14h3m-6-7h3 M2 9h6v6H2z M16 2h6v6h-6z M16 16h6v6h-6z',
 routes:'M5 9v6m0 0c0-6 14 0 14-8 M8 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 19a3 3 0 1 1-6 0 3 3 0 0 1 6 0M22 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0',

@@ -1,3 +1,4 @@
+import { rankings, chooseTags, isDragging } from "./rankings.js";
 import { initializeApp } from "firebase/app";
 import {
   getAuth,
@@ -122,13 +123,18 @@ async function commit(changes: Change[], restore?: Data) {
     else
       for (const { table, id, value, op } of changes) {
         const rows = snapshot.data[table] as Record<string, unknown>;
-        if (op === "delete") delete rows[id];
-        else
+        if (op === "delete") {
+          delete rows[id];
+          for (const [key, list] of Object.entries(snapshot.data.rankings))
+            if (key.split("-")[1] === table)
+              list.order = list.order.filter((v) => v !== id);
+        } else
           rows[id] =
             op === "update" ? { ...(rows[id] as object), ...value } : value;
       }
     snapshot.revision = revision;
-    mount(snapshot.data, states);
+    if (restore || changes.some((c) => c.table !== "rankings"))
+      mount(snapshot.data, states);
   } finally {
     editing = false;
     if (!lastError) state();
@@ -138,6 +144,7 @@ const idle = () =>
   snapshot &&
   !running &&
   !editing &&
+  !isDragging() &&
   !Object.keys(pending).length &&
   !document.querySelector(
     "dialog[open],input:focus,textarea:focus,select:focus",
@@ -261,7 +268,16 @@ onAuthStateChanged(auth, async (user) => {
         await signOut(auth);
       },
     };
-    Object.assign(window, { atlas: { account, editButton, library, track } });
+    Object.assign(window, {
+      atlas: {
+        account,
+        editButton,
+        library,
+        track,
+        chooseTags,
+        rankings: () => rankings(api),
+      },
+    });
     document.body.classList.remove("locked");
     state();
     mount(snapshot.data, states);

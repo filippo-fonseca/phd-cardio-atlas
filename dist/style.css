@@ -411,3 +411,89 @@ body.locked>:not(#gate),body:not(.locked)>#gate{display:none}
 
 .detail .tierRow select{width:auto;max-width:52%}
 @media(max-width:420px){.tierRow{gap:7px}.tierRow strong{font-size:.82rem}.detail .tierRow select{max-width:45%;font-size:.8rem}}
+
+/* Research taxonomy and independent ranking lists */
+.researchFilter.btn{margin-top:9px;font-size:.83rem;color:#405370;width:100%;min-width:0;justify-content:flex-start;grid-column:1/-1}
+.researchFilter span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.researchFilter svg:last-child{margin-left:auto}
+.researchFilter.selected{background:var(--sky);color:var(--blue);border-color:#acc5fc}
+.tagPicker,.rankBadges,.labTags,.tagActions,.rankTitle,.rankTools,.rankSwitch,.rankHead,.rankLink,.rankRow,.rankOther{display:flex;align-items:center}
+.tagPicker,.rankBadges,.labTags{flex-wrap:wrap;gap:6px}
+.labTags{margin-top:8px}
+.tagPicker label{cursor:pointer;display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;font-size:.87rem;font-weight:500}
+.tagPicker input{accent-color:var(--blue);margin:0}
+.tagPicker label:has(:checked){background:var(--sky);border-color:#91b3ff;color:#124bbb}
+.tagActions{margin:20px 0;gap:12px}
+.rankBadges span,.labTags span{border:1px solid #d3e6e8;background:#f1f9fa;color:#1a6668;font-size:.73rem;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.rankPage{max-width:990px;padding:32px 28px 80px;margin:auto}
+.rankTitle,.rankHead{justify-content:space-between}
+.rankTitle h1{margin:0;font-size:1.8rem;letter-spacing:-.045em}
+.rankTitle select{min-width:145px}
+.rankSwitch{background:#e9eef7;width:fit-content;border-radius:11px;padding:4px;gap:3px;margin-top:20px}
+.rankSwitch button{height:36px;border-radius:8px;padding:0 18px;font-weight:600;color:#566683}
+.rankSwitch button[aria-pressed=true]{color:var(--blue);background:white;box-shadow:0 1px 4px #27385b22}
+.rankNote{font-size:.91rem;max-width:760px;line-height:1.55;color:#4c5e78;margin:14px 0 21px}
+.rankNote span{white-space:nowrap}
+.rankTools{gap:10px}
+.rankTools .btn{font-size:.83rem;max-width:44%}
+.rankTools .finder{max-width:470px}
+#rankCSV{margin-left:auto}
+.rankHead{margin:25px 14px 8px;color:var(--muted);font-size:.78rem;font-weight:600}
+#rankRows{display:grid;gap:7px}
+.rankRow{min-width:0;gap:12px;padding:12px 16px 12px 12px;background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 3px #10294a04}
+.rankRow:focus-within,.rankRow:hover{border-color:#aac2f5}
+.rankLink{text-align:left;flex:1;min-width:0;gap:14px;justify-content:start}
+.rankLink:hover strong{color:var(--blue)}
+.rankName{min-width:0;display:grid;gap:4px}
+.rankName strong,.rankName small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rankName strong{font-size:1rem;font-weight:640}
+.rankName small{font-size:.82rem}
+.rankBadges{margin-top:2px}
+.rankBadges span{font-size:.7rem}
+.rankNumber,.rankOther,.rankInput{font-variant-numeric:tabular-nums;text-align:center}
+.rankNumber{flex:none;width:36px;height:36px;display:grid;place-items:center;color:#526686;font-size:1rem;border-radius:10px}
+.rankNumber.place1{color:#8d5602;background:#fff2cb}
+.rankNumber.place2{color:#46617a;background:#e9eff7}
+.rankNumber.place3{color:#9c5126;background:#fbe9de}
+.rankOther{min-width:56px;justify-content:center;color:#536680;gap:5px;font-size:.91rem}
+.rankOther small{font-weight:600}
+.rankOther .up{color:#087e64}.rankOther .down{color:#b15132}
+.rankInput{width:48px;padding:5px;font-weight:650;appearance:textfield}
+.rankInput::-webkit-inner-spin-button{appearance:none}
+.handle{padding:6px;touch-action:none;cursor:grab;user-select:none;color:#7890aa}
+.handle:hover{color:var(--blue);background:var(--sky);border-radius:7px}
+.rankGhost{position:fixed;pointer-events:none;z-index:50;box-shadow:0 9px 28px #253b6940;opacity:.96;border-color:#638bfa}
+.dragSource{opacity:.26}.dropAbove{box-shadow:0 -3px var(--blue)}.dropBelow{box-shadow:0 3px var(--blue)}
+.rankRow.moved{animation:highlight 1.5s ease-out}
+@keyframes highlight{from{background:#deecff}to{background:white}}
+.rankMessage{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.rankRow .portrait,.rankLink .logos{width:42px;height:42px;flex:none;border-radius:50%;object-fit:cover}
+#rankRows.saving .handle{cursor:progress;opacity:.5}
+@media(min-width:831px) and (max-width:1340px){nav{gap:1.18vw}nav button{gap:5px;font-size:.83rem}.end{gap:12px}header{padding:0 16px;gap:12px}#find kbd{display:none}}
+@media(min-width:831px) and (max-width:1090px){nav button svg,#find span{display:none}.brand{font-size:1.12rem}}
+@media(max-width:830px){.researchFilter.btn{flex-basis:100%;margin:0}nav{overflow-x:auto;scrollbar-width:none}nav button{flex:none}}
+@media(max-width:630px){
+ nav button{font-size:clamp(.66rem,2.75vw,.8rem)}
+ .rankPage{padding:18px 11px 64px}
+ .rankTitle h1{font-size:1.45rem}
+ .rankSwitch{width:100%;margin-top:13px}
+ .rankSwitch button{flex:1;padding:0 4px;font-size:.86rem}
+ .rankNote{font-size:.82rem;margin:10px 1px 14px}
+ .rankNote span{white-space:normal}
+ .rankTools{flex-wrap:wrap;gap:7px}
+ .rankTools .finder{flex:1 0 100%;max-width:none}
+ .rankTools .btn{max-width:65%}
+ .rankHead{margin:13px 5px 6px}
+ .rankRow{padding:11px 7px;gap:6px}
+ .rankNumber,.rankOther{min-width:26px;width:27px;font-size:.84rem}
+ .rankOther{flex-direction:column;gap:0}
+ .rankInput{width:33px;font-size:.8rem;padding:2px}
+ .rankLink .portrait,.rankLink .logos{width:32px;height:32px}
+ .rankLink{gap:8px}
+ .rankName strong{font-size:.86rem}
+ .rankName small{font-size:.74rem}
+ .rankBadges{gap:4px;max-height:23px;overflow:hidden}
+ .rankBadges span{font-size:.65rem}
+ .handle{padding:8px 2px}
+}
+

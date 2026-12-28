@@ -1,13 +1,16 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]))
 let statuses,areas,universityTiers,tags,catalog,reading
-const titles={home:'Universities',explore:'Tree',routes:'Pathways',saved:'Saved',outreach:'Outreach',guide:'Guide'}
+const titles={home:'Universities',explore:'Tree',routes:'Pathways',rankings:'Rankings',saved:'Saved',outreach:'Outreach',guide:'Guide'}
 const cardioLabels={direct:'Cardio research',prior:'Prior cardio',potential:'Potential project'}
 const cardioHelp={
  direct:'A lab profile or recent project explicitly addresses the heart, circulation or blood vessels.',
  prior:'Earlier cardiac or vascular work is documented. Check whether the group still pursues it.',
  potential:'The group has relevant methods. A cardiovascular thesis would need a new project or collaborator.'
 }
-let universityFilter='',cardioFilter=''
+let universityFilter='',cardioFilter='',researchFilter=[]
+const tagLabel=k=>catalog.researchTags[k]?.label||k
+const researchButton=()=>bt('researchFilter',icon('rankTag',16)+'<span>'+esc(researchFilter.length?researchFilter.map(tagLabel).join(' + '):'Research tags')+'</span>'+icon('down',15),'Filter by research tags','btn researchFilter'+(researchFilter.length?' selected':''))
+const labTags=l=>'<div class="labTags">'+(l.tags||[]).map(k=>'<span>'+esc(tagLabel(k))+'</span>').join('')+'</div>'
 const schoolTier=s=>{
  const saved=get('uni-'+s.id).universityTier
  return Object.hasOwn(universityTiers,saved)?saved:s.universityTier
@@ -45,10 +48,10 @@ const links=v=>sourceRows(v).map(s=>`<a class="ref" href="${esc(s.url)}" target=
 const mark=k=>bt('save:'+k,icon('saved',18),get(k).saved?'Remove from saved':'Save','save '+(get(k).saved?'chosen':''))
 const label=(name,value)=>'<div class="pair"><small>'+name+'</small><strong>'+esc(value)+'</strong></div>'
 const fitSchool=s=>!universityFilter||schoolTier(s)===universityFilter
-const fitLab=l=>(!tier||tier===l.tier)&&(!topic||topic===l.field)&&(!cardioFilter||l.cardio.type===cardioFilter)
-const filteredPath=p=>!(tier||topic||cardioFilter)||labs(p).some(fitLab)
-const hasFilters=()=>!!(tier||topic||cardioFilter||universityFilter)
-function clearLabFilters(){tier=topic=cardioFilter=''}
+const fitLab=l=>researchFilter.every(k=>l.tags?.includes(k))&&(!tier||tier===l.tier)&&(!topic||topic===l.field)&&(!cardioFilter||l.cardio.type===cardioFilter)
+const filteredPath=p=>!(tier||topic||cardioFilter||researchFilter.length)||labs(p).some(fitLab)
+const hasFilters=()=>!!(tier||topic||cardioFilter||researchFilter.length||universityFilter)
+function clearLabFilters(){researchFilter=[];tier=topic=cardioFilter=''}
 function allowSelection(s,items){
  if(!fitSchool(s))universityFilter=''
  if(!items.some(fitLab))clearLabFilters()
@@ -71,7 +74,7 @@ function editTiers(){
  ${[...S].sort((a,b)=>a.school.localeCompare(b.school)).map(row).join('')}${bt('close','Done','','btn primary')}`)
 }
 
-function result(l,q){return match(q,l.pi,l.lab,l.focus||"",l.cardio.note,P[l.id].school,l.ask,l.aim,areas[l.field],l.mail,get(l.key).notes,reading.get(l.key))}
+function result(l,q){return match(q,l.pi,l.lab,l.focus||"",l.cardio.note,P[l.id].school,l.ask,l.aim,areas[l.field],l.mail,get(l.key).notes,reading.get(l.key),(l.tags||[]).map(tagLabel).join(' '))}
 function pathFor(l){return [P[l.id],...A.filter(p=>p.id!==l.id&&p.extraLabs?.includes(l.key))]}
 function portrait(person){
  return `<img class="portrait" src="${esc(person.photo||'mark.svg')}" alt="${esc(person.name)}">`
@@ -107,7 +110,8 @@ function draw(){
  $('#app').className=view; $('#app').scrollTop=0
  document.title=(view==='explore'?[focusPath?.program,school.school].filter(Boolean).join(' · '):titles[view])+' · cardiomatskoOS'
  if(prev!==focusPath)showSchools=false
- if(view==='home')home()
+ if(view==='rankings')window.atlas.rankings()
+ else if(view==='home')home()
  else if(view==='explore'){
    explore()
    if(before.size&&previous===school&&prev!==focusPath)branchMotion(before)
@@ -157,14 +161,14 @@ function explore(){
  $('#app').classList.toggle('inside',!!focusPath);$('#app').classList.toggle('folded',focusPath?!showSchools:collapsed);schools();let v=$('#schools .active');if(v)v.scrollIntoView({block:'nearest'});$('#sch').oninput=e=>{sidebar=e.target.value;schools()};renderMap()
 }
 function schools(){
- const list=S.filter(s=>fitSchool(s)&&match(sidebar,s.school,s.city,s.name,s.id)&&(!(tier||topic||cardioFilter)||allLabs(s).some(fitLab)))
+ const list=S.filter(s=>fitSchool(s)&&match(sidebar,s.school,s.city,s.name,s.id)&&(!(tier||topic||cardioFilter||researchFilter.length)||allLabs(s).some(fitLab)))
  $('.sidetitle span').textContent=list.length
  if(sortAlpha)list.sort((a,b)=>a.school.localeCompare(b.school))
  $('#schools').innerHTML=(hasFilters()?bt('reset','Clear filters '+icon('close',15),'','clear'):'')+(list.map(s=>bt('uni:'+s.id,logos(s)+'<span>'+esc(s.school)+'</span><span class="number">'+allLabs(s).filter(fitLab).length+'</span>','',s===school?'school active':'school')).join('')||'<p class="empty">No matching universities.</p>')
 }
 function renderMap(){
  let box=$('#view');if(!box)return
- let pp=(focusPath?[focusPath]:paths(school)).map(p=>({p,ll:labs(p).filter(fitLab)})).filter(b=>b.ll.length||!(tier||topic||cardioFilter))
+ let pp=(focusPath?[focusPath]:paths(school)).map(p=>({p,ll:labs(p).filter(fitLab)})).filter(b=>b.ll.length||!(tier||topic||cardioFilter||researchFilter.length))
  if(!pp.length){box.innerHTML='<div class="empty">No labs here yet or filters are active. '+bt('uniInfo','University details','','text')+' '+bt('reset','Clear filters','','text')+'</div>';return}
  const n=focusPath?pp[0].ll.length:allLabs(school).filter(fitLab).length
  let root=focusPath?'':`<div class="card root node">${bt('uniInfo',image(school)+'<div class="rootbody">'+logos(school)+'<strong>'+esc(school.name)+'</strong><small>'+(icon('pin',14)+esc(school.city))+'</small><div class="rootstats">'+(count(pp.length,'pathway')+'<i></i>'+count(n,'lab'))+'</div></div>','University overview','rootbutton')}${mark('uni-'+school.id)}</div>`
@@ -259,7 +263,7 @@ function lab(key,id,tab=0){
  metrics(l)+evidence(l)+'<h3>Research & fit</h3><p>'+esc(l.aim)+'</p><div class="box"><b>Question to explore</b><p>'+esc(l.ask)+'</p></div><h3>Application pathways</h3>'+pathsList.map(pitem).join('')+'<h3>Contact</h3>'+reach+'<h3>Research sources</h3>'+links(l.sources),
  (pathsList.length>1?'<div class="switch">'+pathsList.map(q=>bt('lab:'+key+':'+q.id+':1',esc(pathName(q)),'',p===q?'sel':'')).join('')+'</div>':'')+'<h3>'+esc(p.program)+'</h3>'+apply(p),
  reach+'<label class="field">Outreach status<select data-key="'+key+'" data-prop="status">'+op(statuses,statusId(l))+'</select></label><label class="field">Follow-up date<input type="date" value="'+esc(t.follow)+'" data-key="'+key+'" data-prop="follow"></label>'+notes(key,'Lab notes')+(P[l.id].hold?'':'<h3>Email draft</h3><p class="muted">Personalize this with a recent paper and verify the recipient. No email is sent from this app.</p><textarea class="draft" rows="10" data-key="'+key+'" data-prop="draft">'+esc(t.draft??draft)+'</textarea>'+bt('copy',icon('copy',16)+'Copy draft','','btn')),window.atlas.library(key,p.id)][tab]
- panel('Research group',`<div class="titleline">${logos(s)}${esc(l.pi==='Pierre Dupont'?'Boston Children’s / Harvard':s.school)}${mark(key)}</div><div class="bio">${faces(l)}<div><h2>${esc(l.pi)}</h2><p class="sub">${esc(l.lab)}</p></div></div><div class="badges"><span>${esc(tags[l.tier])}</span><span>${esc(l.flag)}</span></div>${tabs(['Research','Apply','Outreach',reading.has(key)?'Library •':'Library'],tab,'lab:'+key+':'+p.id+':')}${body}${tab===0?window.atlas.editButton('labs',key):''}`,'program:'+p.id+':1')
+ panel('Research group',`<div class="titleline">${logos(s)}${esc(l.pi==='Pierre Dupont'?'Boston Children’s / Harvard':s.school)}${mark(key)}</div><div class="bio">${faces(l)}<div><h2>${esc(l.pi)}</h2><p class="sub">${esc(l.lab)}</p></div></div><div class="badges"><span>${esc(tags[l.tier])}</span><span>${esc(l.flag)}</span></div>${labTags(l)}${tabs(['Research','Apply','Outreach',reading.has(key)?'Library •':'Library'],tab,'lab:'+key+':'+p.id+':')}${body}${tab===0?window.atlas.editButton('labs',key):''}`,'program:'+p.id+':1')
 }
 function search(){
  const m=$('#search')
@@ -271,7 +275,7 @@ function search(){
  }
  q.oninput=results;results()
 }
-function filters(){panel('University filters','<label class="field">University tier<select id="schoolTier">'+op({'':'All university tiers',...tierChoices()},universityFilter)+'</select></label><label class="field">Cardiovascular work<select id="cardioType">'+op({'':'All labs',...cardioLabels},cardioFilter)+'</select></label><label class="field">Research area<select id="area">'+op({'':'All areas',...areas},topic)+'</select></label><label class="field">Lab priority<select id="tier">'+op({'':'All priorities',...tags},tier)+'</select></label><label class="task"><input type="checkbox" id="alpha" '+(sortAlpha?'checked':'')+'> Alphabetical order</label><div class="actions">'+bt('applyfilter','Apply filters','','btn primary')+bt('reset','Reset','','btn')+'</div><p>Fit reflects research interests, not admission chances. Admission through any individual group depends on funding and eligibility.</p>')}
+function filters(){panel('University filters',researchButton()+'<label class="field">University tier<select id="schoolTier">'+op({'':'All university tiers',...tierChoices()},universityFilter)+'</select></label><label class="field">Cardiovascular work<select id="cardioType">'+op({'':'All labs',...cardioLabels},cardioFilter)+'</select></label><label class="field">Research area<select id="area">'+op({'':'All areas',...areas},topic)+'</select></label><label class="field">Lab priority<select id="tier">'+op({'':'All priorities',...tags},tier)+'</select></label><label class="task"><input type="checkbox" id="alpha" '+(sortAlpha?'checked':'')+'> Alphabetical order</label><div class="actions">'+bt('applyfilter','Apply filters','','btn primary')+bt('reset','Reset','','btn')+'</div><p>Fit reflects research interests, not admission chances. Admission through any individual group depends on funding and eligibility.</p>')}
 function directoryPage(){
  let flag=view==='routes',other=view==='outreach'
  $('#app').innerHTML=`<section class="page"><h1>${titles[view]}</h1><p>${flag?A.length+' application routes. Dates are from earlier cycles or are planning targets. Confirm fall 2028 requirements with each department.':other?'Track faculty conversations and next steps. Notes sync across devices.':'Your bookmarked universities, programs and labs.'}</p>
@@ -329,6 +333,12 @@ document.addEventListener('click',e=>{
   const s=S.find(item=>item.id===x)
   allowSelection(s,allLabs(s));sidebar='';go('explore',x);break
  }
+ case 'researchFilter':window.atlas.chooseTags(catalog,researchFilter,ids=>{
+   researchFilter=ids
+   if(view==='explore'&&ids.length&&!allLabs(school).some(fitLab)){go('home');return}
+   if(view==='explore'&&focusPath&&!filteredPath(focusPath)){go('explore',school.id);return}
+   draw()
+ });break
  case 'tiers':editTiers();break
 
  case 'uniInfo':overview();break
@@ -344,7 +354,7 @@ document.addEventListener('click',e=>{
  case 'applyfilter':{
    topic=$('#area').value;tier=$('#tier').value;cardioFilter=$('#cardioType').value
    universityFilter=$('#schoolTier').value;sortAlpha=$('#alpha').checked;sidebar=''
-   const valid=s=>fitSchool(s)&&(!(tier||topic||cardioFilter)||allLabs(s).some(fitLab))
+   const valid=s=>fitSchool(s)&&(!(tier||topic||cardioFilter||researchFilter.length)||allLabs(s).some(fitLab))
    const next=valid(school)?school:S.find(valid)
    closeAll()
    if(next)go('explore',next.id+(next===school&&focusPath&&filteredPath(focusPath)?'/'+focusPath.id:''))
@@ -377,6 +387,7 @@ window.onhashchange=()=>{if(S)draw()}
 let timer;window.onresize=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(view==='explore')renderMap()},100)}
 function mount(data,states){
  catalog=data
+ researchFilter=researchFilter.filter(k=>data.researchTags[k])
  reading=new Map()
  for(const item of [...Object.values(data.resources),...Object.values(data.comments)]){
    const text=[item.title,item.url,item.notes,item.body].filter(Boolean).join(' ')

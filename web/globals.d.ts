@@ -9,3 +9,8 @@ declare function esc(text: unknown): string;
 declare function toast(text: string): void;
 declare function download(name: string, data: string, type: string): void;
 declare function op(values: Record<string, string>, selected?: unknown): string;
+declare function icon(k: string, n?: number): string;
+declare function logos(
+  s: import("../lib/model.js").Data["schools"][string] & { id: string },
+): string;
+declare function match(search: string, ...fields: string[]): boolean;

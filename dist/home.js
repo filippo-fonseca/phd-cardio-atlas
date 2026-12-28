@@ -23,7 +23,7 @@ function home(){
     ${selector('cv',[['','All'],['direct','Direct'],['prior','Prior'],['potential','Potential']],cardioFilter,'Cardiovascular work')}
     <small id="cvHint"></small></section>
     <div class="criteria"><select id="subject" aria-label="Research area">${op({'':'All research areas',...areas},topic)}</select>
-    <select id="priority" aria-label="Priority">${op({'':'Lab priority',...tags},tier)}</select></div></div>
+    <select id="priority" aria-label="Priority">${op({'':'Lab priority',...tags},tier)}</select></div>${researchButton()}</div>
     <div id="campusList"></div></section>
     <section class="geography" aria-label="University map">
     <div class="regions"></div>
@@ -37,10 +37,10 @@ function home(){
   let shown=[], groups=[], z=1, x=0, y=0, drag=null
   const schoolRow=s=>`<button class="campus" data-a="uni:${s.id}">${logos(s)}
     <span class="name"><strong>${esc(s.school)}</strong><small>${esc(s.city)} · T${schoolTier(s)}</small></span>
-    <span class="totals">${count(allLabs(s).filter(fitLab).length,'lab')}<small>${count(paths(s).filter(p=>labs(p).some(fitLab)).length,'pathway')}</small></span>${icon('more',15)}</button>`
+    <span class="totals">${count(allLabs(s).filter(fitLab).length,'lab')}<small>${count(paths(s).filter(filteredPath).length,'pathway')}</small></span>${icon('more',15)}</button>`
   function filter(){
     shown=S.filter(s=>fitSchool(s)&&(!region||regions[region].split(' ').includes(s.city.slice(-2))) &&
-      (!(tier||topic||cardioFilter)||allLabs(s).some(fitLab)) && (match(homeQuery,s.school,s.name,s.city,s.id,paths(s).map(p=>p.program).join(' ')) ||
+      (!(tier||topic||cardioFilter||researchFilter.length)||allLabs(s).some(fitLab)) && (match(homeQuery,s.school,s.name,s.city,s.id,paths(s).map(p=>p.program).join(' ')) ||
       allLabs(s).some(l=>fitLab(l)&&result(l,homeQuery))))
     shown.sort((a,b)=>Number(schoolTier(a))-Number(schoolTier(b)))
     const pathsShown=shown.flatMap(paths).filter(filteredPath)
