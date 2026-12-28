@@ -81,7 +81,10 @@ export function setup(client: Client) {
           api.backup();
         }
       }
-      if (cmd === "csv") csv(t as Table);
+      if (cmd === "csv") {
+        await api.flush();
+        csv(t as Table);
+      }
       if (cmd === "migrate") await migrate(legacy);
       if (cmd === "resource" || cmd === "comment")
         entry(cmd === "resource" ? "resources" : "comments", t, id);
@@ -207,9 +210,22 @@ async function migrate(rows: Record<string, any>) {
   toast("Browser data imported");
 }
 function csv(t: Table) {
-  const rows = Object.entries(api.data()[t]).map(
-    ([key, v]) => ({ key, ...v }) as Record<string, unknown>,
-  );
+  const rows = Object.entries(api.data()[t]).map(([key, v]) => {
+    const relation =
+      t === "resources" || t === "comments"
+        ? (v as Data["resources"][string]).lab
+        : "";
+    const lab = api.data().labs[relation];
+    const labels = lab
+      ? {
+          pi: lab.pi,
+          group: lab.lab,
+          university:
+            api.data().schools[api.data().programs[lab.id].schoolId].school,
+        }
+      : {};
+    return { key, ...labels, ...v } as Record<string, unknown>;
+  });
   const fields = [...new Set(rows.flatMap((r) => Object.keys(r)))];
   const cell = (v: unknown) =>
     '"' +
@@ -355,7 +371,6 @@ function templates(): Record<Table, Record<string, unknown>> {
           works: 0,
           citations: 0,
           source: "",
-          photo: "",
         },
       ],
     },

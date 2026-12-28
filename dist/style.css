@@ -409,3 +409,5 @@ body.locked>:not(#gate),body:not(.locked)>#gate{display:none}
 @media(max-width:1100px){#sync:not(.failed){font-size:0;gap:0}}
 @media(max-width:550px){.tabs{justify-content:space-between;gap:5px}.tabs button{font-size:13px}.end{gap:9px}#sync.failed{font-size:11px}}
 
+.detail .tierRow select{width:auto;max-width:52%}
+@media(max-width:420px){.tierRow{gap:7px}.tierRow strong{font-size:.82rem}.detail .tierRow select{max-width:45%;font-size:.8rem}}

@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]))
-let statuses,areas,universityTiers,tags,catalog
+let statuses,areas,universityTiers,tags,catalog,reading
 const titles={home:'Universities',explore:'Tree',routes:'Pathways',saved:'Saved',outreach:'Outreach',guide:'Guide'}
 const cardioLabels={direct:'Cardio research',prior:'Prior cardio',potential:'Potential project'}
 const cardioHelp={
@@ -71,10 +71,10 @@ function editTiers(){
  ${[...S].sort((a,b)=>a.school.localeCompare(b.school)).map(row).join('')}${bt('close','Done','','btn primary')}`)
 }
 
-function result(l,q){return match(q,l.pi,l.lab,l.focus||"",l.cardio.note,P[l.id].school,l.ask,l.aim,areas[l.field],l.mail,get(l.key).notes)}
+function result(l,q){return match(q,l.pi,l.lab,l.focus||"",l.cardio.note,P[l.id].school,l.ask,l.aim,areas[l.field],l.mail,get(l.key).notes,reading.get(l.key))}
 function pathFor(l){return [P[l.id],...A.filter(p=>p.id!==l.id&&p.extraLabs?.includes(l.key))]}
 function portrait(person){
- return `<img class="portrait" src="${esc(person.photo||person.source)}" alt="${esc(person.name)}">`
+ return `<img class="portrait" src="${esc(person.photo||'mark.svg')}" alt="${esc(person.name)}">`
 }
 function faces(l){
  const people=faculty.groups[l.key]
@@ -99,7 +99,7 @@ function draw(){
  const [section,id,fid]=location.hash.slice(1).split('/')
  view=Object.hasOwn(titles,section)?section:'home'
  school=S.find(s=>s.id===id)||S.find(s=>s.id===school?.id)||S[0]
- if(!school){closeAll();$('#app').innerHTML='<div class="empty">No universities yet. Open your workspace to add one.</div>';return}
+ if(!school){view='home';$('#nav').innerHTML='';closeAll();$('#app').innerHTML='<div class="empty">No universities yet. Open your workspace to add one.</div>';return}
  focusPath=paths(school).find(q=>q.id===fid)
  if(view==='explore'&&!fitSchool(school))universityFilter=''
  closeAll()
@@ -201,7 +201,7 @@ function renderMap(){
  let curve=`M${x},${y} C${x+(u-x)*.52},${y} ${u-(u-x)*.52},${v} ${u},${v}`
  svg.innerHTML+=`<path fill="none" stroke="${color}" stroke-width="1.7" d="${curve}"/><circle cx="${x}" cy="${y}" r="3.8" fill="white" stroke="${color}" stroke-width="2"/><circle cx="${u}" cy="${v}" r="3" fill="${color}"/>`
  }
- $$('.branch').forEach((b,i)=>{let route=b.querySelector('.route'),c=['#8daefb','#ad97eb','#66bfb3','#ecae7e'][i];wire($('.root'),route,c);[...b.querySelector('.leaves').children].forEach(l=>wire(route,l,c))})
+ $$('.branch').forEach((b,i)=>{let route=b.querySelector('.route'),c=['#8daefb','#ad97eb','#66bfb3','#ecae7e'][i%4];wire($('.root'),route,c);[...b.querySelector('.leaves').children].forEach(l=>wire(route,l,c))})
  }
  if(mobile)return
  wires();g={map,board};fit()
@@ -259,11 +259,11 @@ function lab(key,id,tab=0){
  metrics(l)+evidence(l)+'<h3>Research & fit</h3><p>'+esc(l.aim)+'</p><div class="box"><b>Question to explore</b><p>'+esc(l.ask)+'</p></div><h3>Application pathways</h3>'+pathsList.map(pitem).join('')+'<h3>Contact</h3>'+reach+'<h3>Research sources</h3>'+links(l.sources),
  (pathsList.length>1?'<div class="switch">'+pathsList.map(q=>bt('lab:'+key+':'+q.id+':1',esc(pathName(q)),'',p===q?'sel':'')).join('')+'</div>':'')+'<h3>'+esc(p.program)+'</h3>'+apply(p),
  reach+'<label class="field">Outreach status<select data-key="'+key+'" data-prop="status">'+op(statuses,statusId(l))+'</select></label><label class="field">Follow-up date<input type="date" value="'+esc(t.follow)+'" data-key="'+key+'" data-prop="follow"></label>'+notes(key,'Lab notes')+(P[l.id].hold?'':'<h3>Email draft</h3><p class="muted">Personalize this with a recent paper and verify the recipient. No email is sent from this app.</p><textarea class="draft" rows="10" data-key="'+key+'" data-prop="draft">'+esc(t.draft??draft)+'</textarea>'+bt('copy',icon('copy',16)+'Copy draft','','btn')),window.atlas.library(key,p.id)][tab]
- panel('Research group',`<div class="titleline">${logos(s)}${esc(l.pi==='Pierre Dupont'?'Boston Children’s / Harvard':s.school)}${mark(key)}</div><div class="bio">${faces(l)}<div><h2>${esc(l.pi)}</h2><p class="sub">${esc(l.lab)}</p></div></div><div class="badges"><span>${esc(tags[l.tier])}</span><span>${esc(l.flag)}</span></div>${tabs(['Research','Apply','Outreach','Library'],tab,'lab:'+key+':'+p.id+':')}${body}${tab===0?window.atlas.editButton('labs',key):''}`,'program:'+p.id+':1')
+ panel('Research group',`<div class="titleline">${logos(s)}${esc(l.pi==='Pierre Dupont'?'Boston Children’s / Harvard':s.school)}${mark(key)}</div><div class="bio">${faces(l)}<div><h2>${esc(l.pi)}</h2><p class="sub">${esc(l.lab)}</p></div></div><div class="badges"><span>${esc(tags[l.tier])}</span><span>${esc(l.flag)}</span></div>${tabs(['Research','Apply','Outreach',reading.has(key)?'Library •':'Library'],tab,'lab:'+key+':'+p.id+':')}${body}${tab===0?window.atlas.editButton('labs',key):''}`,'program:'+p.id+':1')
 }
 function search(){
  const m=$('#search')
- m.innerHTML='<div class="searchtop">'+icon('search',21)+'<input id="q" placeholder="Find a university, program, lab or PI" aria-label="Search directory">'+bt('close',icon('close'),'Close','sq plain')+'</div><div id="results"></div>'
+ m.innerHTML='<div class="searchtop">'+icon('search',21)+'<input id="q" placeholder="Find a school, lab, paper or comment" aria-label="Search directory">'+bt('close',icon('close'),'Close','sq plain')+'</div><div id="results"></div>'
  m.showModal();let q=$('#q');q.focus()
  function results(){
  let f=q.value,unis=S.filter(s=>match(f,s.name,s.school,s.city,s.id)),rs=A.filter(p=>match(f,p.program,p.school,p.id)),ls=L.filter(l=>result(l,f))
@@ -305,7 +305,7 @@ function exportCSV(){
    return [column(p=>p.h),column(p=>p.citations),column(p=>p.works),column(p=>p.i10),column(p=>'https://openalex.org/'+p.author),people.length?catalog.profiles[l.key].retrieved:'']
  }
  let records=view==='routes'?[['University','Program','Prior date','Verified deadline','Mentoring','Steps','Notes','Sources'],...rp().map(p=>[p.school,p.program,p.date,get(p.id).deadline,p.style,p.process,get(p.id).notes,sourceRows(p.sources).map(s=>s.url).join(' | ')])]:[['University','PI','Lab','Cardiovascular work','Rationale','Evidence','University tier','h-index','Citations','Works','i10-index','OpenAlex','Retrieved','Area','Pathways','Research','Question','Contact','Mentoring','Status','Follow-up','Notes','Saved','Sources'],...filtered().map(l=>[P[l.id].school,l.pi,l.lab,cardioLabels[l.cardio.type],l.cardio.note,l.cardio.source,schoolTier(owner(P[l.id])),...stats(l),areas[l.field],pathFor(l).map(p=>p.program).join(' | '),l.aim,l.ask,l.mail,l.flag,status(l),get(l.key).follow,get(l.key).notes,get(l.key).saved,sourceRows(l.sources).map(s=>s.url).join(' | ')])]
- download('cardiomatskoOS-'+view+'.csv','\uFEFF'+records.map(row=>row.map(v=>'"'+String(v??'').replace(/^([=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv')
+ download('cardiomatskoOS-'+view+'.csv','\uFEFF'+records.map(row=>row.map(v=>'"'+String(v??'').replace(/^(\s*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv')
 }
 document.addEventListener('input',e=>{let el=e.target,{key,prop}=el.dataset;if(!key)return;set(key,{[prop]:el.type==='checkbox'?el.checked:el.value});rows()})
 document.addEventListener('change',async e=>{
@@ -377,6 +377,11 @@ window.onhashchange=()=>{if(S)draw()}
 let timer;window.onresize=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(view==='explore')renderMap()},100)}
 function mount(data,states){
  catalog=data
+ reading=new Map()
+ for(const item of [...Object.values(data.resources),...Object.values(data.comments)]){
+   const text=[item.title,item.url,item.notes,item.body].filter(Boolean).join(' ')
+   reading.set(item.lab,(reading.get(item.lab)||'')+' '+text)
+ }
  prefs=structuredClone(data.records)
  const map=(o,f)=>Object.fromEntries(Object.entries(o).map(([id,v])=>[id,f(v,id)])),labels=o=>map(o,v=>v.label)
  areas=labels(data.areas);tags=labels(data.priorities);universityTiers=labels(data.tiers);statuses=labels(data.statuses)
@@ -386,6 +391,10 @@ function mount(data,states){
  L=Object.entries(data.labs).map(([key,l])=>({...l,key}))
  P=map(data.programs,(p,id)=>({...p,id,school:data.schools[p.schoolId].school}))
  src=data.sources;A=Object.values(P);S=Object.entries(data.schools).map(([id,s])=>({...s,id}))
+ if(!universityTiers[universityFilter])universityFilter=''
+ if(!areas[topic])topic=''
+ if(!tags[tier])tier=''
+ if(!statuses[outState]&&outState!=='Saved')outState=''
  const rank=s=>orgs.includes(s.id)?orgs.indexOf(s.id):99
  S.sort((a,b)=>rank(a)-rank(b)||(rank(a)===99?a.school.localeCompare(b.school):0))
  $('#account').onclick=window.atlas.account

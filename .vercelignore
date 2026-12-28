@@ -9,3 +9,6 @@ dist/profiles.json
 scripts/seed.ts
 public/
 
+
+cardiomatskoOS-*.json
+cardiomatskoOS-*.csv
