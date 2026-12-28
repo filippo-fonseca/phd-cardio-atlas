@@ -226,7 +226,16 @@ function csv(t: Table) {
             api.data().schools[api.data().programs[lab.id].schoolId].school,
         }
       : {};
-    return { key, ...labels, ...v } as Record<string, unknown>;
+    const related =
+      t === "resources"
+        ? {
+            comments: Object.values(api.data().comments)
+              .filter((c) => c.resource === key)
+              .map((c) => c.author + " — " + c.body)
+              .join("\n"),
+          }
+        : {};
+    return { key, ...labels, ...v, ...related } as Record<string, unknown>;
   });
   const fields = [...new Set(rows.flatMap((r) => Object.keys(r)))];
   const cell = (v: unknown) =>

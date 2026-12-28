@@ -6,7 +6,7 @@ A geographic directory of PhD pathways for cardiovascular engineering and relate
 
 Open [cardiomatskoOS](https://cardiomatsko-os.vercel.app) and sign in with an approved Google account. The two allowed identities share one workspace. The OS button opens account controls, data management, exports and agent access.
 
-- Use **Manage data** to create, inspect, edit or delete records across all 14 collections. Use the inline editors to change a lab, pathway, university or guide section. Nested fields such as logo objects and faculty arrays use JSON. Deleting a referenced record requires removing or reassigning its links first.
+- Use **Manage data** to create, inspect, edit or delete records across all 16 collections. Use the inline editors to change a lab, pathway, university or guide section. Nested fields such as logo objects and faculty arrays use JSON. Deleting a referenced record requires removing or reassigning its links first.
 - In a lab, open **Library** to attach a DOI, paper or resource. Star important links. Comment on a link or the lab itself. Search matches paper titles, URLs, notes and comments.
 - Notes, outreach, deadlines, tasks, favorites and tiers save automatically. Wait for **Synced** before closing the tab. The app checks for changes on focus and every 20 seconds while visible and idle. Close open editors to receive updates. A stale revision blocks a write. For unsynced notes, click **Unsynced** to retry or download a recovery copy. Review any differences before reapplying edits.
 - **Download JSON** creates a complete data backup including images and private notes. Agent keys are excluded. **Restore JSON** validates a backup and replaces the current workspace after confirmation and a safety download. **Manage data → Export CSV** exports the selected table. Pathways and Outreach export the filtered view. Use JSON for a lossless restore.
@@ -19,7 +19,16 @@ Use Node 24.12+ and run `npm ci`, `npm run check` and `npm test`. The tests use 
 
 `npm run build` generates the ignored `public/` directory with the sign-in shell, client scripts, styles and state outlines. Serve this build through Vercel. The files under `dist/` include the historical directory data and are not a standalone deployment.
 
+## Rankings and reading lists
+
+Open [Rankings](https://cardiomatsko-os.vercel.app/#rankings) to compare the independent Agent Rankings and My Rankings for labs, schools or programs. Use the handle to drag, focus it and press the arrow keys, or enter the destination rank directly. Rank numbers refer to the complete list even while filtered. A new record appears at the bottom. The right column shows the other list's rank. Agent Rankings is an editable recommendation for this research direction, not a measure of academic quality or admission probability.
+
+Select the book icon beside a lab for its papers, reading notes and interview questions. The reading list CSV includes linked comments. Personal data lives in the private workspace.
+
 ## Filtering the map
+
+**Research tags** supports overlapping categories. Select multiple tags to require all of them on a single lab. You can do the same within lab rankings. Open the lab's **Research → Edit lab** form to change its tags. Manage the vocabulary through **OS → Manage data → Research tags**. Non-heart covers transferable work outside cardiology and can coexist with cardiac tags.
+
 
 **University tier** groups schools by personal application priority. Gold marks Tier 1, blue marks Tier 2 and gray marks Tier 3. The starting tiers are subjective. Choose **Edit tiers** to change them across devices. Each school's ring reflects its own tier, even in a stack. The number on a stack counts all matching schools. Select it to open the full list.
 

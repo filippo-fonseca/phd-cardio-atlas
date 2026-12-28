@@ -497,3 +497,7 @@ body.locked>:not(#gate),body:not(.locked)>#gate{display:none}
  .handle{padding:8px 2px}
 }
 
+
+.rankPapers{padding:7px 10px;gap:5px;border-radius:7px;color:var(--blue);background:var(--sky);font-size:.81rem}
+.rankPapers:hover{background:#dce8ff}
+@media(max-width:630px){.rankPapers{flex-direction:column;gap:1px;font-size:.69rem;padding:5px}.rankPapers svg{width:15px}.rankBadges{max-height:22px}}

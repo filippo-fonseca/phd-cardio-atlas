@@ -39,7 +39,7 @@ Do not place keys in prompts, URLs, source files, issue reports, shared configur
 | Tool | Input and behavior |
 | --- | --- |
 | `atlas_schema` | `{}` lists tables, permissions and relationships. Supply `{"table":"labs"}` to inspect field names, types and required fields. |
-| `atlas_list` | Required `table`, optional `query`, `offset` and `limit` (1–100, default 20). Returns `rows`, `revision`, `total` and `nextOffset`. Search is a case-insensitive substring of the serialized row. Check exact IDs when filtering relationships. |
+| `atlas_list` | Required `table`, optional `query`, `offset` and `limit` (1–100, default 20). Returns `rows`, `revision`, `total` and `nextOffset`. Search is a case-insensitive substring of the serialized row. For labs, pass an optional array of tag IDs under `tags` to require every selected tag. Check exact IDs when filtering relationships. |
 | `atlas_get` | `table`, `id`, optional `includeImages`. Read this before updating a record. Embedded media are omitted by default. |
 | `atlas_create` | `table`, new `id`, current `revision`, complete `value`. Agent comment creation automatically stamps the key name and UTC time. |
 | `atlas_update` | Same fields, with a partial `value`. Merges only top-level fields. Supply the whole nested object or array when changing it. |
@@ -65,6 +65,17 @@ IDs are case-sensitive, start with an alphanumeric character, and can contain le
 | `records` | Use the lab ID, pathway ID or `uni-<schoolId>`. Fields include `saved`, `notes`, `draft`, `follow`, `deadline`, `status` (status ID), `tasks` (checklist ID → boolean) and `universityTier` (tier ID). Dates use YYYY-MM-DD. Create only when absent. |
 | `resources` | `lab`, `kind` (paper or resource), `title` and `url`, optional `year`, `important` and `notes`. Use links for PDFs. |
 | `comments` | `lab` and `body`, optional `resource` from that lab. The server supplies and preserves `created` and `author` on agent writes. |
+
+## Rankings and tags
+
+Read `researchTags` for the current label dictionary. Each lab can have several IDs in `labs.tags`. Search with `atlas_list` using `{"table":"labs","tags":["heart-devices","soft-robotics"]}`. Tag changes replace the whole array. Keep existing valid entries. The non-heart label means the group also works outside cardiology. Cardiac evidence remains a separate field and describes the status of the cited work. A shared paper is evidence of collaboration, not a guarantee of a new project opening.
+
+The `rankings` table contains `agent-labs`, `agent-schools` and `agent-programs`, each with a corresponding `mine-*` record. Each `order` contains unique entity IDs, best first. Unlisted records appear at the end. Removing an entity removes its position from both lists. Tags, stars, citations, tiers and library edits never automatically change either list.
+
+1. Keep the agent order stable. For a requested reassessment, inspect the current rationale and verify important new evidence. Read the complete relevant ranking with `atlas_get`.
+2. Update only the relevant `agent-*` record via `atlas_update` using the current revision. Send the whole reordered array, keeping unrelated IDs in the same relative order. Include a short rationale when the basis changes. Re-read to verify the affected positions.
+3. Leave `mine-*` untouched unless explicitly instructed to change the owner's personal ordering. The general write permission can modify both kinds of lists.
+4. For reading assignments, use `resources.important` for the first paper to read, `resources.notes` for the venue and personal relevance, and a linked comment for a specific interview question. Distinguish meeting abstracts and conference proceedings from journal articles. Keep private annotations out of this repository.
 
 ## Example workflow
 

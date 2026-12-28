@@ -119,8 +119,11 @@ async function commit(changes: Change[], restore?: Data) {
         ? { action: "restore", revision: snapshot.revision, data: restore }
         : { revision: snapshot.revision, changes },
     );
-    if (restore) snapshot.data = restore;
-    else
+    if (restore) {
+      snapshot = await request();
+      mount(snapshot.data, states);
+      return;
+    } else
       for (const { table, id, value, op } of changes) {
         const rows = snapshot.data[table] as Record<string, unknown>;
         if (op === "delete") {

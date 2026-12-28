@@ -116,6 +116,9 @@ export function rankings(api: Client) {
         : "uni:" + id;
     return { id, l, s, p, name, description, action, tags };
   };
+  const papers: Record<string, number> = {};
+  for (const r of Object.values(data.resources))
+    if (r.kind === "paper") papers[r.lab] = (papers[r.lab] ?? 0) + 1;
   const records = new Map(order.map((id) => [id, details(id)]));
   const visible = () =>
     order
@@ -156,6 +159,7 @@ export function rankings(api: Client) {
  ${personal ? `<button class="handle" aria-label="Move ${esc(name)} using drag or arrow keys" title="Drag to move or use ↑ and ↓">${grip}</button><input class="rankInput" type="number" min="1" max="${order.length}" aria-label="Rank for ${esc(name)}" value="${rank}">` : `<b class="rankNumber place${rank}">${rank}</b>`}
  <button class="rankLink" data-a="${esc(action)}">${avatar}<span class="rankName"><strong>${esc(name)}</strong><small>${esc(description)}</small>
  ${l ? `<span class="rankBadges">${tags.map((k) => `<span>${esc(data.researchTags[k].label)}</span>`).join("")}</span>` : ""}</span></button>
+ ${l && papers[id] ? `<button class="rankPapers" data-a="${esc(action)}:3" aria-label="Open ${papers[id]} papers for ${esc(name)}" title="Open lab library">${icon("guide", 17)} ${papers[id]}</button>` : ""}
  <span class="rankOther">${ref}${rank === ref ? "" : `<small class="${ref > rank ? "up" : "down"}">${ref > rank ? "↑" : "↓"}${Math.abs(ref - rank)}</small>`}</span></div>`;
         })
         .join("") ||

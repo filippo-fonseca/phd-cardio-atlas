@@ -48,18 +48,26 @@ export function createServer(writable: boolean, name: string) {
     "atlas_list",
     {
       description:
-        "Search one table. Page through records using nextOffset. Embedded media omitted.",
+        "Search one table. Page through records using nextOffset. Embedded media omitted. For labs, pass tags to require every listed research tag ID.",
       inputSchema: {
         table,
+        tags: z.array(change.shape.id).max(100).optional(),
         query: z.string().max(300).optional(),
         offset: z.number().int().nonnegative().default(0),
         limit: z.number().int().min(1).max(100).default(20),
       },
       annotations,
     },
-    async ({ table, query, offset, limit }) => {
+    async ({ table, query, tags, offset, limit }) => {
+      if (tags?.length && table !== "labs")
+        return result({ error: "tags only applies to labs" }, true);
       const { data, revision } = await load();
       const matches = Object.entries(data[table])
+        .filter(
+          ([id]) =>
+            !tags?.length ||
+            tags.every((k) => data.labs[id]?.tags?.includes(k)),
+        )
         .map(([id, value]) => ({ id, value: compact(value) }))
         .filter(
           (r) =>
