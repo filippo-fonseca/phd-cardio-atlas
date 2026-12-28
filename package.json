@@ -1,0 +1,24 @@
+{
+  "name": "cardiomatsko-os",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "tsc --noEmit && node verify.mjs",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@vercel/oidc": "^5.1.0",
+    "firebase": "^13.5.1",
+    "jose": "^6.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

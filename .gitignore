@@ -1,0 +1,7 @@
+.vercel
+.env*
+node_modules/
+public/
+.firebase/
+*debug.log
+.vercel-cache/
