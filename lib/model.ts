@@ -43,6 +43,8 @@ const person = z.strictObject({
   photo: image.optional(),
 });
 export const schemas = {
+  researchTags: item,
+  rankings: z.strictObject({ order: z.array(id), rationale: text.optional() }),
   schools: z.strictObject({
     school: label,
     name: label,
@@ -73,6 +75,7 @@ export const schemas = {
     tier: id,
     field: id,
     pi: label,
+    tags: z.array(id).optional(),
     lab: label,
     flag: text,
     aim: text,
@@ -148,6 +151,8 @@ export const batch = z.strictObject({
 export type Change = z.infer<typeof change>;
 export type Snapshot = { revision: number; data: Data };
 export function validate(raw: unknown): Data {
+  if (raw && typeof raw === "object" && !Array.isArray(raw))
+    raw = { researchTags: {}, rankings: {}, ...raw };
   const data = z
     .strictObject(
       Object.fromEntries(
@@ -186,9 +191,22 @@ export function validate(raw: unknown): Data {
     target(k);
     ref("programs", l.id, k);
     ref("priorities", l.tier, k);
+    if (new Set(l.tags).size !== (l.tags?.length ?? 0))
+      throw new Problem("Duplicate research tag on " + k);
+    for (const tag of l.tags ?? []) ref("researchTags", tag, k);
     ref("areas", l.field, k);
     sources(l.sources, k);
     if (l.mailref) ref("sources", l.mailref, k);
+  }
+  for (const [key, list] of Object.entries(data.rankings)) {
+    if (!/^(agent|mine)-(labs|programs|schools)$/.test(key))
+      throw new Problem(
+        "Use agent- or mine- followed by labs, programs or schools",
+      );
+    const scope = key.split("-")[1] as Table;
+    if (new Set(list.order).size !== list.order.length)
+      throw new Problem("Repeated ID in " + key);
+    for (const id of list.order) ref(scope, id, key);
   }
   for (const k of Object.keys(data.profiles)) ref("labs", k, k);
   for (const [k, g] of Object.entries(data.guide))
@@ -225,6 +243,10 @@ export function apply(snapshot: Snapshot, input: unknown): Data {
       );
     if (op === "delete") {
       delete rows[k];
+      for (const [key, list] of Object.entries(copy.rankings)) {
+        if (key.split("-")[1] === t)
+          list.order = list.order.filter((v) => v !== k);
+      }
       continue;
     }
     if (!value) throw new Problem("Supply a value");

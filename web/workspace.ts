@@ -8,6 +8,8 @@ const btn = (cmd: string, label: string, style = "btn") =>
 const primary = (cmd: string, label: string) => btn(cmd, label, "btn primary");
 const uid = () => crypto.randomUUID();
 const headings: Record<Table, string> = {
+  researchTags: "Research tags",
+  rankings: "Rankings",
   schools: "Universities",
   programs: "Pathways",
   labs: "Labs",
@@ -323,6 +325,8 @@ function templates(): Record<Table, Record<string, unknown>> {
   const d = api.data(),
     first = (t: Table) => Object.keys(d[t])[0] || "";
   return {
+    researchTags: { label: "" },
+    rankings: { order: [], rationale: "" },
     schools: {
       school: "",
       name: "",
@@ -346,6 +350,7 @@ function templates(): Record<Table, Record<string, unknown>> {
       extraLabs: [],
     },
     labs: {
+      tags: [],
       pi: "",
       lab: "",
       id: first("programs"),
@@ -435,6 +440,23 @@ function editor(t: Table, id?: string) {
   };
   const control = (k: string, v: any) => {
     const f = "edit-" + k;
+    if (k === "tags")
+      return (
+        '<span class="tagPicker">' +
+        Object.entries(api.data().researchTags)
+          .map(
+            ([id, o]) =>
+              '<label><input type="checkbox" name="labTag" value="' +
+              esc(id) +
+              '" ' +
+              (v.includes(id) ? "checked" : "") +
+              ">" +
+              esc(o.label) +
+              "</label>",
+          )
+          .join("") +
+        "</span>"
+      );
     if (refs[k]) return select(f, { "": "Choose…", ...names(refs[k]) }, v);
     if (typeof v === "boolean")
       return select(f, { true: "Yes", false: "No" }, String(v));
@@ -471,7 +493,11 @@ function editor(t: Table, id?: string) {
       "</h2>" +
       (id ? "<p>" + esc(id) + "</p>" : field(keyLabel, input("rowId"))) +
       Object.entries(model)
-        .map(([k, v]) => field(help[k] || k, control(k, v)))
+        .map(([k, v]) =>
+          k === "tags"
+            ? '<div class="field">Research tags' + control(k, v) + "</div>"
+            : field(help[k] || k, control(k, v)),
+        )
         .join("") +
       actions(
         primary("saveRow", "Save record"),
@@ -481,6 +507,15 @@ function editor(t: Table, id?: string) {
   bind("saveRow", async () => {
     const row: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(model)) {
+      if (k === "tags") {
+        row[k] = Array.from(
+          document.querySelectorAll<HTMLInputElement>(
+            "#drawer [name=labTag]:checked",
+          ),
+          (el) => el.value,
+        );
+        continue;
+      }
       const x = value("edit-" + k);
       if (
         !x &&
