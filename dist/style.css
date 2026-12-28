@@ -379,3 +379,33 @@ input,textarea,select{font-size:1rem}
  .directoryHead{gap:7px}
  .geography{height:clamp(312px,42dvh,480px)}
 }
+
+body.locked>:not(#gate),body:not(.locked)>#gate{display:none}
+#gate{display:grid;place-items:center;height:100dvh;padding:22px;background:radial-gradient(ellipse at 10% 0%,#dbeaff,transparent 65%),radial-gradient(ellipse at 100% 85%,#d3f4f3,transparent 50%),#f4f7fc}
+.entry{background:white;border:1px solid #d8e2f1;width:min(400px,100%);padding:46px 32px 28px;border-radius:22px;text-align:center;box-shadow:0 18px 70px #253b6915}
+.entry h1{margin:16px 0 0;font-size:clamp(22px,6vw,30px);letter-spacing:-1.3px}
+.entry h1 span{color:var(--blue)}
+.entry p{margin:5px 0 32px;color:var(--muted);font-size:15px}
+#login{width:100%;height:46px;font-size:15px}
+#notice{font-size:13px;margin:18px auto 6px}
+#sync{font-size:12px;color:#366956;gap:6px}
+#sync:before{content:'';background:currentColor;width:7px;height:7px;border-radius:100%}
+#sync.failed,.danger{color:#b33737}
+.editLink{margin:6px 0 12px}
+.wrap{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.libraryHead{display:flex;align-items:center;justify-content:space-between;margin:24px 0 14px}
+.paper{border:1px solid var(--line);padding:18px;border-radius:13px;margin-bottom:14px}
+.paper a{display:block;font-weight:650;margin:7px 0;line-height:1.4}
+.annotation p,.paper p{white-space:pre-wrap;margin:8px 0}
+.annotation{border-left:3px solid #d2e1ff;margin:18px 0 0;padding-left:14px}
+.annotation .text,.paper .text{font-size:13px}
+.entryRow{display:grid;justify-content:start;text-align:left;gap:4px;width:100%;border-top:1px solid var(--line);padding:14px 4px;overflow-wrap:anywhere}
+.entryRow:hover{color:var(--blue);background:#f8faff}
+.detail textarea,.detail input:not([type=checkbox]),.detail select{min-width:0;width:100%}
+.detail input[type=color]{height:45px}
+.detail hr{margin:28px 0;border:0;border-top:1px solid var(--line)}
+.detail .field{text-transform:none}
+.segment{flex-wrap:wrap}
+@media(max-width:1100px){#sync:not(.failed){font-size:0;gap:0}}
+@media(max-width:550px){.tabs{justify-content:space-between;gap:5px}.tabs button{font-size:13px}.end{gap:9px}#sync.failed{font-size:11px}}
+

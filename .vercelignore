@@ -1,0 +1,11 @@
+.env*
+.firebase
+*.log
+tests/
+dist/portraits
+dist/schools.json
+dist/data.json
+dist/profiles.json
+scripts/seed.ts
+public/
+

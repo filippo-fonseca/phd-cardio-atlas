@@ -18,7 +18,7 @@ function home(){
     <div id="summary" aria-live="polite"></div>
     <label class="finder">${icon('search',18)}<input type="search" aria-label="Filter universities, labs or faculty" id="lookup" placeholder="University, city, lab or PI" value="${esc(homeQuery)}"></label>
     <section class="filterBlock"><div>University tier ${bt('tiers','Edit tiers','','text')}</div>
-    ${selector('grade',[['','All'],['1','Tier 1'],['2','Tier 2'],['3','Tier 3']],universityFilter,'University tier')}</section>
+    ${selector('grade',[['','All'],...Object.keys(universityTiers).map(k=>[k,'Tier '+k])],universityFilter,'University tier')}</section>
     <section class="filterBlock"><div>Cardiovascular work</div>
     ${selector('cv',[['','All'],['direct','Direct'],['prior','Prior'],['potential','Potential']],cardioFilter,'Cardiovascular work')}
     <small id="cvHint"></small></section>
@@ -40,7 +40,7 @@ function home(){
     <span class="totals">${count(allLabs(s).filter(fitLab).length,'lab')}<small>${count(paths(s).filter(p=>labs(p).some(fitLab)).length,'pathway')}</small></span>${icon('more',15)}</button>`
   function filter(){
     shown=S.filter(s=>fitSchool(s)&&(!region||regions[region].split(' ').includes(s.city.slice(-2))) &&
-      allLabs(s).some(fitLab) && (match(homeQuery,s.school,s.name,s.city,s.id,paths(s).map(p=>p.program).join(' ')) ||
+      (!(tier||topic||cardioFilter)||allLabs(s).some(fitLab)) && (match(homeQuery,s.school,s.name,s.city,s.id,paths(s).map(p=>p.program).join(' ')) ||
       allLabs(s).some(l=>fitLab(l)&&result(l,homeQuery))))
     shown.sort((a,b)=>Number(schoolTier(a))-Number(schoolTier(b)))
     const pathsShown=shown.flatMap(paths).filter(filteredPath)

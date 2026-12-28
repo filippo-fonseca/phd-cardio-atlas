@@ -5,7 +5,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "check": "tsc --noEmit && node verify.mjs",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "dev": "npm run build && node scripts/serve.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
