@@ -12,7 +12,8 @@ let scope: Scope = "labs",
   query = "",
   filters: string[] = [],
   busy = false,
-  dragging = false;
+  dragging = false,
+  showReasons = true;
 export const isDragging = () => dragging;
 const el = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T;
@@ -79,13 +80,18 @@ export function rankings(api: Client) {
   const reference = orderFor(data, scope, false);
   let order = orderFor(data, scope, personal);
   filters = filters.filter((k) => data.researchTags[k]);
+  const showFit =
+    !personal &&
+    scope === "labs" &&
+    Object.values(data.labs).some((l) => l.agentRankReason);
   const explanation = data.rankings[key]?.rationale;
   page.innerHTML = `<section class="rankPage">
  <div class="rankTitle"><h1>Rankings</h1><select aria-label="Ranked collection" id="rankScope">${op(scopes, scope)}</select></div>
  <div class="rankSwitch"><button id="agentOrder" aria-pressed="${!personal}">Agent Rankings</button><button id="myOrder" aria-pressed="${personal}">My Rankings</button></div>
- <p class="rankNote">${personal ? "Drag the handle or enter a rank to move an item. Your order saves independently of Agent Rankings." : esc(explanation || "A stable starting order. Agents with write access can update this list.") + " <span>Personal fit, not admission odds.</span>"}</p>
+ <p class="rankNote">${personal ? "Drag the handle or enter a rank to move an item. Your order saves independently of Agent Rankings." : esc(explanation || "A stable starting order. Agents with write access can update this list.") + " <span>Ranked for research fit.</span>"}</p>
  <div class="rankTools"><label class="finder">${icon("search", 18)}<input id="rankQuery" placeholder="Search rankings" aria-label="Search rankings" type="search" value="${esc(query)}"></label>
  ${scope === "labs" ? `<button class="btn" id="rankTags">${filters.length ? filters.map((k) => esc(data.researchTags[k].label)).join(" + ") : "Research tags"} ${icon("down", 14)}</button>` : ""}
+ ${showFit ? `<button class="btn" id="toggleReasons" aria-pressed="${showReasons}">${showReasons ? "Hide reasons" : "Show reasons"}</button>` : ""}
  <button class="btn" id="rankCSV">Export CSV</button></div>
  <div class="rankHead"><span id="rankCount"></span><span>${personal ? "Agent rank" : "My rank"}</span></div>
  <div id="rankRows"></div><div aria-live="polite" class="rankMessage" id="rankMessage"></div></section>`;
@@ -131,6 +137,7 @@ export function rankings(api: Client) {
             r.name,
             r.description,
             r.s.name,
+            showFit ? (r.l?.agentRankReason ?? "") : "",
             r.tags.map((k) => data.researchTags[k].label).join(" "),
           ),
       );
@@ -160,7 +167,8 @@ export function rankings(api: Client) {
  <button class="rankLink" data-a="${esc(action)}">${avatar}<span class="rankName"><strong>${esc(name)}</strong><small>${esc(description)}</small>
  ${l ? `<span class="rankBadges">${tags.map((k) => `<span>${esc(data.researchTags[k].label)}</span>`).join("")}</span>` : ""}</span></button>
  ${l && papers[id] ? `<button class="rankPapers" data-a="${esc(action)}:3" aria-label="Open ${papers[id]} papers for ${esc(name)}" title="Open lab library">${icon("guide", 17)} ${papers[id]}</button>` : ""}
- <span class="rankOther">${ref}${rank === ref ? "" : `<small class="${ref > rank ? "up" : "down"}">${ref > rank ? "↑" : "↓"}${Math.abs(ref - rank)}</small>`}</span></div>`;
+ <span class="rankOther">${ref}${rank === ref ? "" : `<small class="${ref > rank ? "up" : "down"}">${ref > rank ? "↑" : "↓"}${Math.abs(ref - rank)}</small>`}</span>
+ ${showFit && showReasons && l?.agentRankReason ? `<p class="rankReason">${esc(l.agentRankReason)}</p>` : ""}</div>`;
         })
         .join("") ||
       '<div class="empty">No matches. Try clearing your search or tags.</div>';
@@ -201,6 +209,15 @@ export function rankings(api: Client) {
           redraw();
         });
     };
+  if (showFit)
+    el("toggleReasons").onclick = () => {
+      showReasons = !showReasons;
+      el("toggleReasons").setAttribute("aria-pressed", String(showReasons));
+      el("toggleReasons").textContent = showReasons
+        ? "Hide reasons"
+        : "Show reasons";
+      render();
+    };
   el("rankCSV").onclick = () => {
     const fields = [
       [
@@ -210,6 +227,7 @@ export function rankings(api: Client) {
         "Details",
         "Research tags",
         personal ? "Agent rank" : "My rank",
+        ...(showFit ? ["Why this rank"] : []),
       ],
       ...visible().map((r) => [
         order.indexOf(r.id) + 1,
@@ -218,6 +236,7 @@ export function rankings(api: Client) {
         r.description,
         r.tags.map((k) => data.researchTags[k].label).join(" | "),
         other.indexOf(r.id) + 1,
+        ...(showFit ? [r.l?.agentRankReason ?? ""] : []),
       ]),
     ];
     download(

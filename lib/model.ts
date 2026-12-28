@@ -75,6 +75,7 @@ export const schemas = {
     tier: id,
     field: id,
     pi: label,
+    agentRankReason: z.string().trim().max(600).optional(),
     tags: z.array(id).optional(),
     lab: label,
     flag: text,

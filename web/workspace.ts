@@ -368,6 +368,7 @@ function templates(): Record<Table, Record<string, unknown>> {
       flag: "",
       focus: "",
       aim: "",
+      agentRankReason: "",
       ask: "",
       mail: "",
       mailref: "",
@@ -437,6 +438,7 @@ function editor(t: Table, id?: string) {
     ...(["comments", "resources"].includes(t) ? { lab: "labs" as const } : {}),
   };
   const help: Record<string, string> = {
+    agentRankReason: "Agent ranking explanation",
     id: "Primary pathway",
     point: "Map point [x, y] within 975 × 620",
     sources: "Source IDs separated by spaces",
@@ -480,6 +482,7 @@ function editor(t: Table, id?: string) {
         "notes",
         "ask",
         "aim",
+        "agentRankReason",
         "process",
         "hold",
         "notice",
