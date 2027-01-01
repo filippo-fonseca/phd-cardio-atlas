@@ -260,7 +260,7 @@ input,textarea,select{font-size:1rem}
 .labcard .faces:has(.portrait+.portrait) .portrait{width:33px;height:33px}
 .focusHead{display:flex;align-items:center;gap:18px;padding:15px 24px;border-bottom:1px solid #f3b6c1;background:linear-gradient(100deg,#fff0f2,#fffbfb)}
 .focusHead h1{font-size:1.23rem;margin:2px 0 0;letter-spacing:-.02em}
-.focusHead small{font-size:.71rem;letter-spacing:.09em;text-transform:uppercase;color:#244faf;font-weight:700}
+.focusHead small{font-size:.71rem;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);font-weight:700}
 .focusHead button{flex:none;color:var(--accent)}
 .focusHead .primary{margin-left:auto;color:#fff}
 .lineage{display:flex;align-items:center;gap:35px}
@@ -516,3 +516,10 @@ body.locked>:not(#gate),body:not(.locked)>#gate{display:none}
  .rankTools:has(#toggleReasons) #rankTags{flex:1.25}
 }
 
+
+.applicationLimit{display:flex;align-items:flex-start;gap:8px;color:#75460a;background:#fff6df;border-bottom:1px solid #f5dfaf;padding:10px 20px;font-size:.86rem;line-height:1.5}
+.applicationLimit svg{margin-top:2px}
+.applicationLimit a,.applicationFlag{color:#8b5004;font-weight:650}
+.applicationLimit a{text-decoration:underline;white-space:nowrap}
+.detail .applicationLimit{margin-bottom:15px;border-radius:9px;padding:12px}
+@media(max-width:630px){.applicationLimit{font-size:.78rem;padding:8px 12px}}

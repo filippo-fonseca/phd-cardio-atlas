@@ -93,6 +93,10 @@ function metrics(l){
  </section>`).join('')
 }
 function pick(l,p=l.id,tree=false){return `<div class="labcard card ${tree?'node':''}">${bt('lab:'+l.key+':'+p,faces(l)+'<span class="name"><strong>'+esc(l.pi)+'</strong><small class="labname" title="'+esc(l.lab)+'">'+esc(l.lab)+'</small><small class="byline">'+(tree?'':esc(P[l.id].school)+' · '+esc(areas[l.field])+' · ')+cardioBadge(l)+(faculty.groups[l.key]?.length===1?' · h-index '+faculty.groups[l.key][0].h:'')+'</small></span>','','fill')}${mark(l.key)}</div>`}
+function applicationLimit(p){
+ if(!p?.applicationLimit)return ''
+ return '<div class="applicationLimit">'+icon('info',17)+'<span>'+esc(p.applicationLimit)+(p.limitSource&&src[p.limitSource]?' <a target="_blank" rel="noopener" href="'+esc(src[p.limitSource].url)+'">Policy ↗</a>':'')+'</span></div>'
+}
 function pitem(p){return `<div class="card row">${bt('route:'+p.id,logos(owner(p))+'<span class="name"><strong>'+esc(p.school)+'</strong><small>'+esc(p.program)+'</small></span><span class="due">'+esc(p.date)+'</span>'+icon('more',16),'','fill')}${mark(p.id)}</div>`}
 function go(v,id){let hash=v==='home'?'#home':'#'+v+'/'+(id||school?.id||'');if(location.hash===hash)draw();else location.hash=hash}
 function draw(){
@@ -157,6 +161,7 @@ function explore(){
  <section id="workspace"><div class="toolbar">${bt('fold',icon('fold',19),'Toggle universities','sq plain')}<div class="crumb">${bt('go:home','Universities','Open university map')} ${icon('more',14)} ${focusPath?bt('uni:'+school.id,esc(school.school),'Return to university','parent')+icon('more',14)+'<b>'+esc(pathName(focusPath))+'</b>':'<b>'+esc(school.school)+'</b>'}</div>
  <div class="modes">${bt('mode:tree',icon('explore',16)+'<span>Tree</span>','Tree view',mode==='tree'?'on':'')}${bt('mode:list',icon('list',16)+'<span>List</span>','List view',mode==='list'?'on':'')}</div></div>
  ${focusPath?`<div class="focusHead">${bt('uni:'+school.id,icon('back',16)+esc(school.school),'Back to '+school.school,'btn')}<div><small>Application pathway</small><h1>${esc(focusPath.program)}</h1></div>${bt('program:'+focusPath.id+':0','Application '+icon('more',16),'Open application details','btn primary')}</div>`:''}
+ ${applicationLimit(focusPath||paths(school).find(p=>p.applicationLimit))}
  <div id="view"></div></section>`
  $('#app').classList.toggle('inside',!!focusPath);$('#app').classList.toggle('folded',focusPath?!showSchools:collapsed);schools();let v=$('#schools .active');if(v)v.scrollIntoView({block:'nearest'});$('#sch').oninput=e=>{sidebar=e.target.value;schools()};renderMap()
 }
@@ -239,7 +244,7 @@ function overview(){
 }
 function apply(p){
  const tasks=Object.entries(catalog.checklist),key=p.id
- return `<div class="pairs">${label('Prior cycle / target',p.date)}${label('Mentor selection',p.style)}</div><h3>How to apply</h3><p>${esc(p.process)}</p>
+ return `${applicationLimit(p)}<div class="pairs">${label('Prior cycle / target',p.date)}${label('Mentor selection',p.style)}</div><h3>How to apply</h3><p>${esc(p.process)}</p>
  ${p.notice?'<p class="notice">'+esc(p.notice)+'</p>':''}
  <h3 id="sources">Official instructions</h3>${links(p.sources)}
  <h3 id="checklist">Fall 2028 checklist</h3><p class="muted">Personal planning tasks. Recheck dates and requirements for your cycle.</p>
@@ -270,7 +275,7 @@ function search(){
  m.innerHTML='<div class="searchtop">'+icon('search',21)+'<input id="q" placeholder="Find a school, lab, paper or comment" aria-label="Search directory">'+bt('close',icon('close'),'Close','sq plain')+'</div><div id="results"></div>'
  m.showModal();let q=$('#q');q.focus()
  function results(){
- let f=q.value,unis=S.filter(s=>match(f,s.name,s.school,s.city,s.id)),rs=A.filter(p=>match(f,p.program,p.school,p.id)),ls=L.filter(l=>result(l,f))
+ let f=q.value,unis=S.filter(s=>match(f,s.name,s.school,s.city,s.id)),rs=A.filter(p=>match(f,p.program,p.short,p.school,p.id)),ls=L.filter(l=>result(l,f))
  $('#results').innerHTML=(unis.length?'<h3>Universities · '+unis.length+'</h3>'+unis.map(s=>bt('uni:'+s.id,logos(s)+esc(s.school)+'<small>'+count(allLabs(s).length,'lab')+'</small>','','res')).join(''):'')+((ls.length?'<h3>Labs · '+ls.length+'</h3>'+ls.map(l=>pick(l)).join(''):'')+(rs.length?'<h3>Pathways · '+rs.length+'</h3>'+rs.map(pitem).join(''):''))||'<p class="empty">No matches. Try a broader search.</p>'
  }
  q.oninput=results;results()
@@ -286,11 +291,11 @@ function directoryPage(){
  if(other)$('#state').onchange=e=>{outState=e.target.value;rows()};rows()
 }
 const filtered=()=>L.filter(l=>result(l,outQuery)&&(!outState||(outState==='Saved'?get(l.key).saved:statusId(l)===outState))).sort((a,b)=>(get(a.key).follow||'z').localeCompare(get(b.key).follow||'z'))
-const rp=()=>A.filter(p=>match(routeQuery,p.program,p.id,p.school,p.date,p.style,labs(p).map(l=>l.pi).join(' ')))
+const rp=()=>A.filter(p=>match(routeQuery,p.program,p.short,p.applicationLimit,p.id,p.school,p.date,p.style,labs(p).map(l=>l.pi).join(' ')))
 function rows(){
  if(!$('#rows'))return
  let content=''
- if(view==='routes')content=rp().map(p=>'<div class="card tableRow">'+bt('route:'+p.id,logos(owner(p))+'<span class="name"><b>'+esc(p.school)+'</b><small>'+esc(p.program)+'</small></span><span class="info">'+esc(p.style)+'</span><span class="due">'+esc(get(p.id).deadline||p.date)+'</span>','','fill')+mark(p.id)+'</div>').join('')
+ if(view==='routes')content=rp().map(p=>'<div class="card tableRow">'+bt('route:'+p.id,logos(owner(p))+'<span class="name"><b>'+esc(p.school)+'</b><small>'+esc(p.program)+'</small></span><span class="info">'+(p.applicationLimit?'<span class="applicationFlag">One PhD choice</span>':esc(p.style))+'</span><span class="due">'+esc(get(p.id).deadline||p.date)+'</span>','','fill')+mark(p.id)+'</div>').join('')
  if(view==='outreach')content=filtered().map(l=>'<div class="card tableRow">'+bt('lab:'+l.key+':'+l.id+':2',faces(l)+'<span class="name"><b>'+esc(l.pi)+'</b><small>'+cardioBadge(l)+' · '+esc(l.lab)+' · '+esc(P[l.id].school)+'</small></span><span class="info">'+esc(status(l))+'</span><span class="due">'+esc(get(l.key).follow||'')+'</span>','','fill')+mark(l.key)+'</div>').join('')
  if(view==='saved')content=S.filter(s=>get('uni-'+s.id).saved).map(s=>'<div class="card tableRow">'+bt('uni:'+s.id,logos(s)+esc(s.school),'','fill')+mark('uni-'+s.id)+'</div>').join('')+A.filter(p=>get(p.id).saved).map(pitem).join('')+L.filter(l=>get(l.key).saved).map(l=>pick(l)).join('')
  $('#rows').innerHTML=content||'<p class="empty">'+(view==='saved'?'Use the bookmark on a university, pathway or lab to save it here.':'No results for these filters.')+'</p>'

@@ -67,6 +67,8 @@ export const schemas = {
     sources: text,
     extraLabs: z.array(id).optional(),
     notice: text.optional(),
+    applicationLimit: label.optional(),
+    limitSource: sourceId.optional(),
     degree: label.optional(),
     hold: text.optional(),
   }),
@@ -186,6 +188,7 @@ export function validate(raw: unknown): Data {
     target(k);
     ref("schools", p.schoolId, k);
     sources(p.sources, k);
+    if (p.limitSource) ref("sources", p.limitSource, k);
     for (const lab of p.extraLabs ?? []) ref("labs", lab, k);
   }
   for (const [k, l] of Object.entries(data.labs)) {
