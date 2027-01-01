@@ -1,4 +1,5 @@
 const shapes={
+reach:'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M8 15l3 3 5-5',
 rankings:'M3 21V11h6v10M9 21V4h6v17m0-6h6v6H3',
 rankTag:'M3 4h9l9 9-8 8-10-10V4Z M8 8a1 1 0 1 0 0 .1Z',
 home:'M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15',

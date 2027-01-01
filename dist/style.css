@@ -523,3 +523,48 @@ body.locked>:not(#gate),body:not(.locked)>#gate{display:none}
 .applicationLimit a{text-decoration:underline;white-space:nowrap}
 .detail .applicationLimit{margin-bottom:15px;border-radius:9px;padding:12px}
 @media(max-width:630px){.applicationLimit{font-size:.78rem;padding:8px 12px}}
+
+/* Spring outreach planner */
+.outPlan{max-width:1160px;padding:34px 30px 70px;margin:auto}
+.outTitle,.outTools,.outIntro,.outBottom,.outCount{display:flex;align-items:center;gap:12px}
+.outTitle,.outBottom,.outCount{justify-content:space-between}
+.outTitle b{font-size:.74rem;letter-spacing:.14em;color:var(--accent)}
+.outTitle h1{font-size:2rem;letter-spacing:-.04em;margin:0 0 16px}
+.outIntro{padding:17px 20px;align-items:flex-start;border-radius:15px;background:var(--blush);border:1px solid #ffd9df;font-size:.92rem}
+.outIntro svg{color:var(--accent)}
+.outIntro p{margin:3px 0 0;color:#624753}
+.outTools{margin:20px 0 12px;flex-wrap:wrap;gap:8px}
+.outTools input[type=search],.outTools select{background:white;font-size:.85rem;border:1px solid var(--line);border-radius:9px;padding:10px;max-width:100%;min-width:0}
+.outTools input[type=search]{flex:1;min-width:220px}
+.outTools label{font-size:.84rem;display:flex;align-items:center;gap:4px}
+.outTools input{accent-color:var(--accent)}
+.outCount,.outBottom{color:var(--muted);font-size:.82rem}
+#outList h3{margin:26px 0 10px;font-size:1rem}
+.outRow{background:white;border:1px solid var(--line);border-radius:13px;display:grid;width:100%;grid-template-columns:48px 46px minmax(0,1fr) minmax(0,1fr) 90px 16px;gap:14px;margin-bottom:7px;padding:14px 18px;text-align:left;align-items:center;line-height:1.36}
+.outRow:hover{border-color:#e396a3;box-shadow:0 3px 10px #5d14200b}
+.outRow time{display:grid;text-align:center;color:var(--muted);font-size:.72rem;border-right:1px solid var(--line);padding-right:13px}
+.outRow time b{color:var(--accent);font-size:1.16rem}
+.outRow small{display:block;color:var(--muted);margin-top:4px;font-size:.79rem;font-weight:400}
+.outRow .logos{width:38px;height:38px}
+.outTopic,.outPerson,.outEditor{overflow-wrap:anywhere}
+.outTopic{font-size:.86rem;color:#445169}
+.outStage{font-size:.74rem;font-weight:600;padding:5px 10px;border-radius:20px;color:#526481;background:#eff3f9;text-align:center;justify-self:end}
+.outStage.Hold,.outAlert{background:#fff3df;color:#985313}
+.outStage.Sent,.outStage.Replied{background:#e2f9f0;color:#0c7651}
+.outAlert{padding:12px;border-radius:10px}
+.outEditor .actions{gap:15px;font-size:.9rem;margin-bottom:16px}
+.outEditor details p{white-space:pre-wrap}
+.outDates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.outDates .field,.outDates input{min-width:0;width:100%}
+.outEditor textarea{height:auto;max-height:none;line-height:1.5}
+.outBottom{position:sticky;bottom:0;background:white;padding:12px 0}
+@media(max-width:1240px){nav button svg{display:none}nav{gap:1.04vw}}
+@media(max-width:900px){.outRow{grid-template-columns:38px 38px minmax(0,1fr) auto 14px}.outTopic{display:none}}
+@media(max-width:650px){
+ nav{gap:12px;overflow-x:auto}nav button{flex:none}
+ .outPlan{padding:18px 14px 60px}.outIntro{padding:12px;font-size:.83rem}.outIntro svg{display:none}
+ .outTools{display:grid;grid-template-columns:1fr 1fr}.outTools input[type=search]{grid-column:1/-1}
+ .outRow{grid-template-columns:30px 32px minmax(0,1fr) auto;gap:9px;padding:12px 9px;font-size:.84rem}
+ .outRow .logos{width:29px;height:29px}.outRow svg{display:none}.outRow small{font-size:.73rem}
+ .outStage{font-size:.66rem;padding:4px 6px}.outRow time{padding-right:6px}
+}

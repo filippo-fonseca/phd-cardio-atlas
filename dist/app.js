@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]))
 let statuses,areas,universityTiers,tags,catalog,reading
-const titles={home:'Universities',explore:'Tree',routes:'Pathways',rankings:'Rankings',saved:'Saved',outreach:'Outreach',guide:'Guide'}
+const titles={home:'Universities',explore:'Tree',routes:'Pathways',rankings:'Rankings',reach:'Reach Out',saved:'Saved',outreach:'Tracker',guide:'Guide'}
 const cardioLabels={direct:'Cardio research',prior:'Prior cardio',potential:'Potential project'}
 const cardioHelp={
  direct:'A lab profile or recent project explicitly addresses the heart, circulation or blood vessels.',
@@ -115,6 +115,7 @@ function draw(){
  document.title=(view==='explore'?[focusPath?.program,school.school].filter(Boolean).join(' · '):titles[view])+' · cardiomatskoOS'
  if(prev!==focusPath)showSchools=false
  if(view==='rankings')window.atlas.rankings()
+ else if(view==='reach')window.atlas.reach()
  else if(view==='home')home()
  else if(view==='explore'){
    explore()

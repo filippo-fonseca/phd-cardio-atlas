@@ -1,3 +1,4 @@
+import { reach } from "./reach.js";
 import { rankings, chooseTags, isDragging } from "./rankings.js";
 import { initializeApp } from "firebase/app";
 import {
@@ -279,6 +280,7 @@ onAuthStateChanged(auth, async (user) => {
         track,
         chooseTags,
         rankings: () => rankings(api),
+        reach: () => reach(api),
       },
     });
     document.body.classList.remove("locked");
