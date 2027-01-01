@@ -184,3 +184,42 @@ test("MCP clients can discover all schemas, and only writers have mutation tools
     }
   }
 });
+
+test("outreach is private workspace data linked to a valid lab and pathway", () => {
+  const plan = {
+    contact: "Researcher",
+    email: "",
+    source: "https://example.edu",
+    program: "HST",
+    lab: "EllenRocheHST",
+    date: "2028-01-12",
+    follow: "2028-01-26",
+    stage: "Hold",
+    subject: "Rotation",
+    draft: "Initial",
+    followDraft: "Follow up",
+    guidance: "Verify first",
+  };
+  const create = (patch = {}) =>
+    edit([
+      {
+        op: "create",
+        table: "outreach",
+        id: "test",
+        value: { ...plan, ...patch },
+      },
+    ]);
+  const next = create();
+  assert.deepEqual(unpack(pack(next)).outreach.test, plan);
+  assert.equal(Object.keys(data.outreach).length, 0);
+  for (const patch of [
+    { program: "missing" },
+    { program: "HVD" },
+    { date: "2028-01-26" },
+    { source: "file:///tmp" },
+    { email: "invalid" },
+    { stage: "Send" },
+  ])
+    assert.throws(() => create(patch));
+  assert.equal(create({ lab: undefined }).outreach.test.lab, undefined);
+});

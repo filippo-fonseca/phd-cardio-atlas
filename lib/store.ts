@@ -89,7 +89,7 @@ export function unpack(parts: string[]): Data {
         ),
       ).toString(),
     );
-  return { researchTags: {}, rankings: {}, ...read(0), profiles: read(2) };
+  return { outreach: {}, researchTags: {}, rankings: {}, ...read(0), profiles: read(2) };
 }
 type Loaded = Snapshot & { stamp: string; parts: string[] };
 export async function load(): Promise<Loaded> {

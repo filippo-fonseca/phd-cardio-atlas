@@ -10,6 +10,7 @@ const uid = () => crypto.randomUUID();
 const headings: Record<Table, string> = {
   researchTags: "Research tags",
   rankings: "Rankings",
+  outreach: "Reach Out",
   schools: "Universities",
   programs: "Pathways",
   labs: "Labs",
@@ -30,6 +31,7 @@ const names = (t: Table) =>
     Object.entries(api.data()[t]).map(([id, v]) => [id, describe(id, v)]),
   );
 const describe = (id: string, v: any) =>
+  v.contact ||
   v.pi ||
   v.name ||
   v.program ||
@@ -335,6 +337,21 @@ function templates(): Record<Table, Record<string, unknown>> {
     first = (t: Table) => Object.keys(d[t])[0] || "";
   return {
     researchTags: { label: "" },
+    outreach: {
+      program: first("programs"),
+      lab: "",
+      contact: "",
+      email: "",
+      source: "",
+      date: "",
+      follow: "",
+      stage: "Planned",
+      subject: "",
+      draft: "",
+      followDraft: "",
+      guidance: "",
+      notes: "",
+    },
     rankings: { order: [], rationale: "" },
     schools: {
       school: "",
@@ -437,7 +454,10 @@ function editor(t: Table, id?: string) {
     universityTier: "tiers",
     status: "statuses",
     resource: "resources",
-    ...(["comments", "resources"].includes(t) ? { lab: "labs" as const } : {}),
+    ...(t === "outreach" ? { program: "programs" as const } : {}),
+    ...(["comments", "resources", "outreach"].includes(t)
+      ? { lab: "labs" as const }
+      : {}),
   };
   const help: Record<string, string> = {
     agentRankReason: "Agent ranking explanation",
@@ -455,6 +475,16 @@ function editor(t: Table, id?: string) {
   };
   const control = (k: string, v: any) => {
     const f = "edit-" + k;
+    if (k === "stage")
+      return select(
+        f,
+        Object.fromEntries(
+          ["Planned", "Hold", "Sent", "Replied", "Closed", "Skipped"].map(
+            (s) => [s, s],
+          ),
+        ),
+        v,
+      );
     if (k === "tags")
       return (
         '<span class="tagPicker">' +
@@ -483,6 +513,8 @@ function editor(t: Table, id?: string) {
       [
         "body",
         "draft",
+        "followDraft",
+        "guidance",
         "notes",
         "ask",
         "aim",
@@ -533,6 +565,7 @@ function editor(t: Table, id?: string) {
         continue;
       }
       const x = value("edit-" + k);
+      if (t === "outreach" && k === "lab" && !x) continue;
       if (
         !x &&
         [

@@ -43,6 +43,21 @@ const person = z.strictObject({
   photo: image.optional(),
 });
 export const schemas = {
+  outreach: z.strictObject({
+    program: id,
+    lab: id.optional(),
+    contact: label,
+    email: z.union([z.email(), z.literal("")]),
+    source: url,
+    date: z.iso.date(),
+    follow: date,
+    stage: z.enum(["Planned", "Hold", "Sent", "Replied", "Closed", "Skipped"]),
+    subject: label,
+    draft: text,
+    followDraft: text,
+    guidance: text,
+    notes: text.optional(),
+  }),
   researchTags: item,
   rankings: z.strictObject({ order: z.array(id), rationale: text.optional() }),
   schools: z.strictObject({
@@ -155,7 +170,7 @@ export type Change = z.infer<typeof change>;
 export type Snapshot = { revision: number; data: Data };
 export function validate(raw: unknown): Data {
   if (raw && typeof raw === "object" && !Array.isArray(raw))
-    raw = { researchTags: {}, rankings: {}, ...raw };
+    raw = { outreach: {}, researchTags: {}, rankings: {}, ...raw };
   const data = z
     .strictObject(
       Object.fromEntries(
@@ -201,6 +216,19 @@ export function validate(raw: unknown): Data {
     ref("areas", l.field, k);
     sources(l.sources, k);
     if (l.mailref) ref("sources", l.mailref, k);
+  }
+  for (const [k, plan] of Object.entries(data.outreach)) {
+    ref("programs", plan.program, k);
+    if (plan.lab) {
+      ref("labs", plan.lab, k);
+      if (
+        data.labs[plan.lab].id !== plan.program &&
+        !data.programs[plan.program].extraLabs?.includes(plan.lab)
+      )
+        throw new Problem(k + " needs a lab on this pathway");
+    }
+    if (plan.follow && plan.follow <= plan.date)
+      throw new Problem("Follow-up must be after the initial date");
   }
   for (const [key, list] of Object.entries(data.rankings)) {
     if (!/^(agent|mine)-(labs|programs|schools)$/.test(key))
