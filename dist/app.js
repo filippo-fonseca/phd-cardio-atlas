@@ -111,6 +111,8 @@ function draw(){
  if(view==='explore'&&!fitSchool(school))universityFilter=''
  closeAll()
  $('#nav').innerHTML=Object.entries(titles).map(([v,n])=>bt('go:'+v,icon(v,18)+'<span>'+n+'</span>',n,v===view?'selected':'')).join('')
+ const nav=$('#nav'),selected=nav.querySelector('.selected')
+ if(selected&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=selected.offsetLeft-nav.offsetLeft-(nav.clientWidth-selected.offsetWidth)/2
  $('#app').className=view; $('#app').scrollTop=0
  document.title=(view==='explore'?[focusPath?.program,school.school].filter(Boolean).join(' · '):titles[view])+' · cardiomatskoOS'
  if(prev!==focusPath)showSchools=false

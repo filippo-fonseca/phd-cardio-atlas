@@ -74,6 +74,37 @@ function edit(api: Client, id: string) {
       }
     };
   const form = get<HTMLFormElement>("outForm");
+  const drawer = get<HTMLDialogElement>("drawer");
+  const guard = new AbortController();
+  const opts = { signal: guard.signal, capture: true };
+  let dirty = false;
+  form.oninput = () => {
+    dirty = true;
+  };
+  const discard = (e: Event) => {
+    if (!dirty || !form.isConnected) return;
+    if (!confirm("Discard your unsaved draft changes?")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  };
+  drawer.addEventListener("cancel", discard, opts);
+  drawer.addEventListener(
+    "click",
+    (e) => {
+      const target = e.target as HTMLElement;
+      if (target === drawer || target.closest("[data-a]")) discard(e);
+    },
+    opts,
+  );
+  window.addEventListener(
+    "beforeunload",
+    (e) => {
+      if (dirty && form.isConnected) e.preventDefault();
+    },
+    opts,
+  );
+  drawer.addEventListener("close", () => guard.abort(), { once: true });
   form.onsubmit = async (e) => {
     e.preventDefault();
     const value = Object.fromEntries(
@@ -166,7 +197,7 @@ export function reach(api: Client) {
     });
     let month = "";
     get("outList").innerHTML =
-      `<div class="outCount">${rows.length} of ${plans.length} contacts · ${rows.filter(([, r]) => r.lab).length} faculty &amp; labs · ${rows.filter(([, r]) => !r.lab).length} programs <button class="text" id="resetOut">Reset</button></div>` +
+      `<div class="outCount">${rows.length} of ${plans.length} contacts · ${rows.filter(([, r]) => r.lab).length} faculty &amp; labs · ${rows.filter(([, r]) => !r.lab).length} program${rows.filter(([, r]) => !r.lab).length === 1 ? "" : "s"} <button class="text" id="resetOut">Reset</button></div>` +
       rows
         .map(([id, r]) => {
           const p = pathway(d, r),

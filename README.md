@@ -6,12 +6,18 @@ A geographic directory of PhD pathways for cardiovascular engineering and relate
 
 Open [cardiomatskoOS](https://cardiomatsko-os.vercel.app) and sign in with an approved Google account. The two allowed identities share one workspace. The OS button opens account controls, data management, exports and agent access.
 
-- Use **Manage data** to create, inspect, edit or delete records across all 16 collections. Use the inline editors to change a lab, pathway, university or guide section. Nested fields such as logo objects and faculty arrays use JSON. Deleting a referenced record requires removing or reassigning its links first.
+- Use **Manage data** to create, inspect, edit or delete records across all 17 collections. Use the inline editors to change a lab, pathway, university or guide section. Nested fields such as logo objects and faculty arrays use JSON. Deleting a referenced record requires removing or reassigning its links first.
 - In a lab, open **Library** to attach a DOI, paper or resource. Star important links. Comment on a link or the lab itself. Search matches paper titles, URLs, notes and comments.
-- Notes, outreach, deadlines, tasks, favorites and tiers save automatically. Wait for **Synced** before closing the tab. The app checks for changes on focus and every 20 seconds while visible and idle. Close open editors to receive updates. A stale revision blocks a write. For unsynced notes, click **Unsynced** to retry or download a recovery copy. Review any differences before reapplying edits.
-- **Download JSON** creates a complete data backup including images and private notes. Agent keys are excluded. **Restore JSON** validates a backup and replaces the current workspace after confirmation and a safety download. **Manage data → Export CSV** exports the selected table. Pathways and Outreach export the filtered view. Use JSON for a lossless restore.
+- Lab notes, Tracker progress, deadlines, tasks, favorites and tiers save automatically. Wait for **Synced** before closing the tab. The app checks for changes on focus and every 20 seconds while visible and idle. Close open editors to receive updates. A stale revision blocks a write. For unsynced notes, click **Unsynced** to retry or download a recovery copy. Review any differences before reapplying edits.
+- **Download JSON** creates a complete data backup including images and private notes. Agent keys are excluded. **Restore JSON** validates a backup and replaces the current workspace after confirmation and a safety download. **Manage data → Export CSV** exports the selected table. Pathways, Tracker and Reach Out export the filtered view. Use JSON for a lossless restore.
 - For earlier browser-only versions, sign in on the original origin and use **OS → Import browser data**, or select an older backup under **Restore JSON**. This merge preserves existing cloud fields. The old local copy remains on that browser.
 - [Connect an MCP client and read the tool guide](AGENTS.md). Each secret grants access to the entire workspace within its chosen scope. Revocation and creation require the owner's Google login.
+
+## Planning conversations
+
+Open [Reach Out](https://cardiomatsko-os.vercel.app/#reach) for suggested spring 2028 review dates. Filter by university, month, status, saved targets or contact type. Check the official instructions for your application cycle and verify the recipient before using a draft. Some programs use a form. A hold means you should check permission first. The dates are suggestions and do not represent admissions deadlines or confirmed invitations.
+
+Open a contact, edit the draft and choose **Save changes**. Use the copy controls to move text to your mail app. The planner sends no email. Once you have sent a message, set the actual date and follow-up date, then choose **Sent**. This moves the row to its follow-up date. **Tracker** keeps the original lab-level progress, notes and drafts separately.
 
 ## Development
 

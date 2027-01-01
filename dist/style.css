@@ -568,3 +568,8 @@ body.locked>:not(#gate),body:not(.locked)>#gate{display:none}
  .outRow .logos{width:29px;height:29px}.outRow svg{display:none}.outRow small{font-size:.73rem}
  .outStage{font-size:.66rem;padding:4px 6px}.outRow time{padding-right:6px}
 }
+
+nav button,#find{white-space:nowrap}
+@media(min-width:901px) and (max-width:1480px){nav{gap:1.1vw}#find kbd{display:none}nav button{font-size:.84rem}}
+@media(max-width:1100px){#find span{display:none}}
+@media(max-width:650px){nav{mask-image:linear-gradient(to right,black 97%,transparent);padding-right:10px}}

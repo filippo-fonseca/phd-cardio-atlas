@@ -66,7 +66,15 @@ IDs are case-sensitive, start with an alphanumeric character, and can contain le
 | `resources` | `lab`, `kind` (paper or resource), `title` and `url`, optional `year`, `important` and `notes`. Use links for PDFs. |
 | `comments` | `lab` and `body`, optional `resource` from that lab. The server supplies and preserves `created` and `author` on agent writes. |
 
+## Reach Out
+
+Use `outreach` for individual conversations. Each row has a `program` ID and an optional `lab` on that pathway, including shared labs. Check the program’s `hold`, `applicationLimit` and `limitSource` before preparing a draft. Read the existing lab record and Tracker draft as context. Respect prior correspondence and avoid duplicate messages across departments.
+
+Keep `contact`, `source` (HTTPS), `email` (empty when unverified), `subject`, `draft`, `followDraft`, `guidance` and optional `notes` together. The suggested review `date` and optional follow-up value `follow` are ISO calendar dates. Supply an empty string to clear the follow-up. A nonempty follow-up must come later. Keep `stage` at Planned or Hold unless the owner confirms a change. Sent rows appear under the follow-up date. Other stages include Replied, Closed and Skipped. These rows have no mail delivery or calendar side effects.
+
 ## Rankings and tags
+
+Use `labs.agentRankReason` for the short personal explanation of advisor fit. Keep it consistent with the evidence and the position in the agent list.
 
 Read `researchTags` for the current label dictionary. Each lab can have several IDs in `labs.tags`. Search with `atlas_list` using `{"table":"labs","tags":["heart-devices","soft-robotics"]}`. Tag changes replace the whole array. Keep existing valid entries. The non-heart label means the group also works outside cardiology. Cardiac evidence remains a separate field and describes the status of the cited work. A shared paper is evidence of collaboration, not a guarantee of a new project opening.
 
